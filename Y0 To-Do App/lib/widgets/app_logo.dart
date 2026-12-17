@@ -121,7 +121,7 @@ class AppBrandHeader extends StatelessWidget {
   /// Whether to display the text title alongside the logo.
   final bool showTitle;
 
-  /// Whether to show a small version badge (e.g. v1.0.15).
+  /// Whether to show a small version badge (e.g. v1.0.16).
   final bool showVersionBadge;
 
   const AppBrandHeader({
@@ -167,7 +167,7 @@ class AppBrandHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              'v1.0.15',
+              'v1.0.16',
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,

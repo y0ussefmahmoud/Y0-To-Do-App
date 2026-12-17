@@ -494,6 +494,12 @@ abstract class AppLocalizations {
   /// **'التاريخ المقترح: {date}'**
   String suggestedDate(String date);
 
+  /// No description provided for @suggestedCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيف المقترح: {category}'**
+  String suggestedCategory(String category);
+
   /// No description provided for @applyPriority.
   ///
   /// In ar, this message translates to:
@@ -505,6 +511,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تطبيق التاريخ'**
   String get applyDate;
+
+  /// No description provided for @applyCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق التصنيف'**
+  String get applyCategory;
 
   /// No description provided for @priorityLabel.
   ///
@@ -803,7 +815,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAppSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'Y0 To-Do App v1.0.15'**
+  /// **'Y0 To-Do App v1.0.16'**
   String get aboutAppSubtitle;
 
   /// No description provided for @aboutAppDescription.

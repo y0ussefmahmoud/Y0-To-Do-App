@@ -79,5 +79,49 @@ void main() {
       expect(analysis.dueDate!.hour, 0);
       expect(analysis.dueDate!.minute, 0);
     });
+
+    // ── v1.0.16: Phase 2 NLP coverage ────────────────────────────────────
+
+    test('NLP extracts English weekday to next future occurrence', () {
+      final analysis = AIService().analyzeTaskText('Dentist appointment friday at 10am');
+
+      expect(analysis.dueDate, isNotNull);
+      expect(analysis.dueDate!.weekday, DateTime.friday);
+      expect(analysis.dueDate!.isAfter(DateTime.now()), isTrue);
+      expect(analysis.dueDate!.hour, 10);
+      expect(analysis.dueDate!.minute, 0);
+    });
+
+    test('NLP extracts Arabic weekday to next future occurrence', () {
+      final analysis = AIService().analyzeTaskText('اجتماع الأحد الساعة 6 مساءً');
+
+      expect(analysis.dueDate, isNotNull);
+      expect(analysis.dueDate!.weekday, DateTime.sunday);
+      expect(analysis.dueDate!.isAfter(DateTime.now()), isTrue);
+      expect(analysis.dueDate!.hour, 18);
+    });
+
+    test('NLP resolves unvocalized Arabic next-week spelling', () {
+      final analysis = AIService().analyzeTaskText('تسليم المشروع الاسبوع القادم');
+
+      expect(analysis.dueDate, isNotNull);
+      final expected = DateTime.now().add(const Duration(days: 7));
+      expect(analysis.dueDate!.day, expected.day);
+      expect(analysis.dueDate!.month, expected.month);
+    });
+
+    test('NLP extracts English 24h hour-only time', () {
+      final analysis = AIService().analyzeTaskText('Flight check-in at 14 tomorrow');
+
+      expect(analysis.dueDate, isNotNull);
+      expect(analysis.dueDate!.hour, 14);
+      expect(analysis.dueDate!.minute, 0);
+    });
+
+    test('NLP keeps explicit category suggestion for general tasks', () {
+      final analysis = AIService().analyzeTaskText('Buy groceries');
+
+      expect(analysis.suggestedCategory, isNotEmpty);
+    });
   });
 }

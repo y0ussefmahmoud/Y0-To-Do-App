@@ -47,7 +47,7 @@ class BackupService {
   Future<String> exportBackup() async {
     try {
       final backupData = <String, dynamic>{
-        'version': '1.0.15',
+        'version': '1.0.16',
         'timestamp': DateTime.now().toIso8601String(),
         'data': {
           'tasks': await _exportTasks(),

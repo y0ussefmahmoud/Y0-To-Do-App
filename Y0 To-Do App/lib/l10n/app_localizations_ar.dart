@@ -223,10 +223,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String suggestedCategory(String category) {
+    return 'التصنيف المقترح: $category';
+  }
+
+  @override
   String get applyPriority => 'تطبيق الأولوية';
 
   @override
   String get applyDate => 'تطبيق التاريخ';
+
+  @override
+  String get applyCategory => 'تطبيق التصنيف';
 
   @override
   String get priorityLabel => 'الأولوية:';
@@ -382,7 +390,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutAppLabel => 'معلومات التطبيق';
 
   @override
-  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.15';
+  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.16';
 
   @override
   String get aboutAppDescription =>

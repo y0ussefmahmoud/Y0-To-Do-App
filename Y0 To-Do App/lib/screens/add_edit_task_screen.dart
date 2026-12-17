@@ -48,6 +48,10 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
   TaskCategory _category = TaskCategory.general;
   TaskAnalysis? _aiAnalysis;
 
+  /// Tracks whether the user manually picked a category so NLP suggestions
+  /// never overwrite an explicit user choice.
+  bool _categoryManuallySelected = false;
+
   RecurrenceRule? _recurrenceRule;
   List<SubTask> _subtasks = [];
   List<String> _tags = [];
@@ -62,6 +66,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
       _dueDate = t.dueDate;
       _priority = t.priority;
       _category = t.safeCategory;
+      _categoryManuallySelected = true;
       _recurrenceRule = t.recurrenceRule;
       _subtasks = List<SubTask>.from(t.subtasks);
       _tags = List<String>.from(t.tags);
@@ -186,7 +191,9 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
       final analysis = AIService().analyzeTaskText(text);
       setState(() {
         _aiAnalysis = analysis;
-        _category = taskCategoryFromString(analysis.suggestedCategory);
+        if (!_categoryManuallySelected) {
+          _category = taskCategoryFromString(analysis.suggestedCategory);
+        }
       });
     } else {
       setState(() {
@@ -309,6 +316,9 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                         const SizedBox(height: 8),
                         Text(context.l10n.suggestedPriority(
                             _getPriorityText(context, _aiAnalysis!.priority))),
+                        Text(context.l10n.suggestedCategory(
+                            taskCategoryFromString(_aiAnalysis!.suggestedCategory)
+                                .localizedName(context))),
                         if (_aiAnalysis!.dueDate != null)
                           Text(context.l10n.suggestedDate(
                             _aiAnalysis!.dueDate!.hour != 0 || _aiAnalysis!.dueDate!.minute != 0
@@ -330,6 +340,15 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                                     setState(() => _dueDate = _aiAnalysis!.dueDate),
                                 child: Text(context.l10n.applyDate),
                               ),
+                            const SizedBox(width: 8),
+                            ElevatedButton(
+                              onPressed: () => setState(() {
+                                _category = taskCategoryFromString(
+                                    _aiAnalysis!.suggestedCategory);
+                                _categoryManuallySelected = true;
+                              }),
+                              child: Text(context.l10n.applyCategory),
+                            ),
                           ],
                         ),
                       ],
@@ -526,7 +545,10 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                         ],
                       ),
                       selected: isSelected,
-                      onSelected: (_) => setState(() => _category = category),
+                      onSelected: (_) => setState(() {
+                        _category = category;
+                        _categoryManuallySelected = true;
+                      }),
                       backgroundColor: category.color.withValues(alpha: 0.1),
                       selectedColor: category.color,
                       labelStyle: TextStyle(

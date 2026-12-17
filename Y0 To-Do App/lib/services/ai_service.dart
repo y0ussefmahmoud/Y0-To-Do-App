@@ -107,6 +107,14 @@ class AIService {
       if (hour < 24 && minute < 60) return (hour: hour, minute: minute);
     }
 
+    // English 24h hour-only pattern: "at 14", "at 9"
+    final en24HourOnly = RegExp(r'at\s+(\d{1,2})(?![:\d])');
+    final en24HourMatch = en24HourOnly.firstMatch(text);
+    if (en24HourMatch != null) {
+      final hour = int.parse(en24HourMatch.group(1)!);
+      if (hour > 0 && hour < 24) return (hour: hour, minute: 0);
+    }
+
     // Arabic patterns: "الساعة 5 مساءً", "الساعة 9:30 صباحاً"
     final arTime = RegExp(
       r'الساعة\s+(\d{1,2})(?::(\d{2}))?\s*(مساءً|مساء|صباحاً|صباح|ليلاً|ليل|ظهراً|ظهر)?',
@@ -136,20 +144,29 @@ class AIService {
       date = now.add(const Duration(days: 1));
     } else if (text.contains('بعد غد') || text.contains('day after tomorrow')) {
       date = now.add(const Duration(days: 2));
-    } else if (text.contains('الأسبوع القادم') || text.contains('next week')) {
+    } else if (text.contains('الأسبوع القادم') ||
+        text.contains('الاسبوع القادم') ||
+        text.contains('اسبوع القادم') ||
+        text.contains('next week')) {
       date = now.add(const Duration(days: 7));
     } else if (text.contains('الشهر القادم') || text.contains('next month')) {
       date = DateTime(now.year, now.month + 1, now.day);
     } else if (text.contains('اليوم') || text.contains('today')) {
       date = now;
     } else {
-      // Regex for numeric dates DD/MM or DD-MM
-      final dateRegex = RegExp(r'(\d{1,2})[\/\-](\d{1,2})');
-      final match = dateRegex.firstMatch(text);
-      if (match != null) {
-        final day = int.parse(match.group(1)!);
-        final month = int.parse(match.group(2)!);
-        date = DateTime(now.year, month, day);
+      // Weekday names resolve to the next future occurrence of that day.
+      final weekdayDate = _nextWeekdayOccurrence(text, now);
+      if (weekdayDate != null) {
+        date = weekdayDate;
+      } else {
+        // Regex for numeric dates DD/MM or DD-MM
+        final dateRegex = RegExp(r'(\d{1,2})[\/\-](\d{1,2})');
+        final match = dateRegex.firstMatch(text);
+        if (match != null) {
+          final day = int.parse(match.group(1)!);
+          final month = int.parse(match.group(2)!);
+          date = DateTime(now.year, month, day);
+        }
       }
     }
 
@@ -162,6 +179,53 @@ class AIService {
     }
 
     return DateTime(date.year, date.month, date.day);
+  }
+
+  /// Resolves Arabic and English weekday names to the next future occurrence.
+  ///
+  /// Returns `null` when [text] contains no weekday reference. When the named
+  /// weekday is today, the occurrence rolls forward to next week so scheduled
+  /// tasks always land in the future.
+  DateTime? _nextWeekdayOccurrence(String text, DateTime now) {
+    const arabicWeekdays = {
+      'السبت': DateTime.saturday,
+      'الأحد': DateTime.sunday,
+      'الاحد': DateTime.sunday,
+      'الاثنين': DateTime.monday,
+      'الإثنين': DateTime.monday,
+      'الثلاثاء': DateTime.tuesday,
+      'الأربعاء': DateTime.wednesday,
+      'الاربعاء': DateTime.wednesday,
+      'الخميس': DateTime.thursday,
+      'الجمعة': DateTime.friday,
+    };
+    const englishWeekdays = {
+      'saturday': DateTime.saturday,
+      'sunday': DateTime.sunday,
+      'monday': DateTime.monday,
+      'tuesday': DateTime.tuesday,
+      'wednesday': DateTime.wednesday,
+      'thursday': DateTime.thursday,
+      'friday': DateTime.friday,
+    };
+
+    int? targetWeekday;
+    for (final entry in arabicWeekdays.entries) {
+      if (text.contains(entry.key)) {
+        targetWeekday = entry.value;
+        break;
+      }
+    }
+    targetWeekday ??= englishWeekdays.entries
+        .where((entry) => text.contains(entry.key))
+        .map((entry) => entry.value)
+        .firstOrNull;
+
+    if (targetWeekday == null) return null;
+
+    var daysAhead = (targetWeekday - now.weekday) % 7;
+    if (daysAhead == 0) daysAhead = 7;
+    return DateTime(now.year, now.month, now.day + daysAhead);
   }
 
   /// Estimates expected task duration in minutes.

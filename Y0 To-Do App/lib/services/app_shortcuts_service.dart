@@ -22,6 +22,22 @@ class AppShortcutsService {
   final QuickActions _quickActions = const QuickActions();
   void Function(String shortcutType)? onShortcutReceived;
 
+  /// Pending voice-input request triggered by the `action_voice` quick action.
+  ///
+  /// Consumed exactly once by the home screen on its next build so the
+  /// shortcut can open the voice input sheet even on cold start.
+  bool _voiceInputRequested = false;
+
+  /// Marks that the voice input sheet should open on the next home build.
+  void requestVoiceInput() => _voiceInputRequested = true;
+
+  /// Returns and clears the pending voice input request flag.
+  bool consumeVoiceInputRequest() {
+    final requested = _voiceInputRequested;
+    _voiceInputRequested = false;
+    return requested;
+  }
+
   /// Initializes quick action handlers and registers platform shortcuts.
   void initialize({void Function(String shortcutType)? handler}) {
     if (kIsWeb) return;

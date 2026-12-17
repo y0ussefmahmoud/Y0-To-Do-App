@@ -228,10 +228,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String suggestedCategory(String category) {
+    return 'Suggested Category: $category';
+  }
+
+  @override
   String get applyPriority => 'Apply Priority';
 
   @override
   String get applyDate => 'Apply Date';
+
+  @override
+  String get applyCategory => 'Apply Category';
 
   @override
   String get priorityLabel => 'Priority:';
@@ -389,7 +397,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutAppLabel => 'App Information';
 
   @override
-  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.15';
+  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.16';
 
   @override
   String get aboutAppDescription =>

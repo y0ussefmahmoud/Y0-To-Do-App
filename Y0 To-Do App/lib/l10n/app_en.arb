@@ -81,8 +81,10 @@
   "smartSuggestions": "Smart Suggestions:",
   "suggestedPriority": "Suggested Priority: {priority}",
   "suggestedDate": "Suggested Date: {date}",
+  "suggestedCategory": "Suggested Category: {category}",
   "applyPriority": "Apply Priority",
   "applyDate": "Apply Date",
+  "applyCategory": "Apply Category",
 
   "priorityLabel": "Priority:",
   "categoryLabel": "Category:",
@@ -142,7 +144,7 @@
 
   "aboutSection": "About App",
   "aboutAppLabel": "App Information",
-  "aboutAppSubtitle": "Y0 To-Do App v1.0.15",
+  "aboutAppSubtitle": "Y0 To-Do App v1.0.16",
   "aboutAppDescription": "A professional task management app with full Arabic and English support, secure AES-256 encryption, and priority sorting.",
   "resetSettingsLabel": "Reset Settings",
   "resetSettingsSubtitle": "Restore all default settings",

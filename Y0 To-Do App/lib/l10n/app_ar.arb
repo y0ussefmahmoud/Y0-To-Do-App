@@ -105,8 +105,13 @@
   "@suggestedDate": {
     "placeholders": { "date": { "type": "String" } }
   },
+  "suggestedCategory": "التصنيف المقترح: {category}",
+  "@suggestedCategory": {
+    "placeholders": { "category": { "type": "String" } }
+  },
   "applyPriority": "تطبيق الأولوية",
   "applyDate": "تطبيق التاريخ",
+  "applyCategory": "تطبيق التصنيف",
 
   "priorityLabel": "الأولوية:",
   "categoryLabel": "التصنيف:",
@@ -169,7 +174,7 @@
 
   "aboutSection": "حول التطبيق",
   "aboutAppLabel": "معلومات التطبيق",
-  "aboutAppSubtitle": "Y0 To-Do App v1.0.15",
+  "aboutAppSubtitle": "Y0 To-Do App v1.0.16",
   "aboutAppDescription": "تطبيق مهام احترافي مع دعم كامل للغتين العربية والإنجليزية، التشفير الآمن AES-256، وترتيب المهام بالأولوية.",
   "resetSettingsLabel": "إعادة تعيين الإعدادات",
   "resetSettingsSubtitle": "استعادة جميع الإعدادات الافتراضية",

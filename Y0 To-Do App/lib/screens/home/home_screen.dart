@@ -14,7 +14,10 @@ import '../../widgets/bottom_navigation.dart';
 import '../../widgets/voice_input_button.dart';
 import '../../widgets/app_logo.dart';
 import '../../models/task.dart';
+import '../../models/task_category.dart';
+import '../../services/ai_service.dart';
 import '../../services/speech_service.dart';
+import '../../services/app_shortcuts_service.dart';
 import '../../services/task_service.dart';
 import '../../screens/add_edit_task_screen.dart';
 import 'widgets/greeting_card.dart';
@@ -70,9 +73,15 @@ class HomeScreenNeoMorphic extends ConsumerWidget {
                 if (command.type == VoiceCommandType.addTask && command.data.containsKey('taskText')) {
                   final taskText = command.data['taskText'] as String;
                   if (taskText.isNotEmpty) {
+                    // Apply local NLP extraction so voice tasks pick up
+                    // priority, due date/time, and category hints.
+                    final analysis = AIService().analyzeTaskText(taskText);
                     final newTask = Task(
                       id: const Uuid().v4(),
                       title: taskText,
+                      dueDate: analysis.dueDate,
+                      priority: analysis.priority,
+                      category: taskCategoryFromString(analysis.suggestedCategory),
                     );
                     TaskService(ref).addTask(newTask);
                   }
@@ -151,6 +160,13 @@ class HomeScreenNeoMorphic extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Open the voice input sheet when launched via the `action_voice`
+    // app shortcut. The flag survives cold starts until this build runs.
+    if (AppShortcutsService().consumeVoiceInputRequest()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) _startVoiceInput(context, ref);
+      });
+    }
     return Scaffold(
       backgroundColor: context.colorScheme.surface,
       body: CustomScrollView(

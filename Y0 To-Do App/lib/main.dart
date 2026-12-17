@@ -51,7 +51,7 @@ Future<void> main() async {
 
   // Initialize centralized logging and error reporting
   ErrorHandler.initialize();
-  ErrorHandler.logInfo('Starting Y0 To-Do App v1.0.15 initialization');
+  ErrorHandler.logInfo('Starting Y0 To-Do App v1.0.16 initialization');
 
   try {
     // 1. Initialize Hive storage engine
@@ -374,6 +374,13 @@ class _AppInitializerState extends ConsumerState<AppInitializer> {
             );
           } else if (shortcutType == 'action_stats') {
             appNavigatorKey.currentState?.pushNamed('/statistics');
+          } else if (shortcutType == 'action_voice') {
+            // Return to a fresh home screen, then open the voice sheet.
+            appNavigatorKey.currentState?.pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => const HomeScreenNeoMorphic()),
+              (route) => false,
+            );
+            AppShortcutsService().requestVoiceInput();
           }
         });
       } catch (shortcutError) {

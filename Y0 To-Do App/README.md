@@ -2,7 +2,7 @@
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.24.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.5.x-0175C2?logo=dart&logoColor=white)
-![Version](https://img.shields.io/badge/Version-1.0.15-66BB6A)
+![Version](https://img.shields.io/badge/Version-1.0.16-66BB6A)
 ![Tests](https://img.shields.io/badge/Tests-100%25%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-96%25-brightgreen)
 ![Analyzer](https://img.shields.io/badge/analyzer-0%20errors-brightgreen)
@@ -13,7 +13,35 @@
 
 ---
 
-## What's New in v1.0.15 (Latest Release)
+## What's New in v1.0.16 (Latest Release)
+
+### 1. Enhanced Local NLP (Arabic + English)
+- **Weekday names**: English (`friday`, `sunday`, ...) and Arabic (`الجمعة`, `الأحد`, plus common spelling variants like `الاربعاء`) resolve to the next future occurrence of that weekday; same-day references roll forward one week so scheduled tasks always land in the future.
+- **Next-week variants**: added unvocalized Arabic spellings (`الاسبوع القادم`, `اسبوع القادم`) alongside `الأسبوع القادم` / `next week`.
+- **Hour-only 24h times**: expressions like `at 14` or `at 9` now resolve to `14:00` / `09:00` when no minutes or am/pm marker is present; `at 3:15pm`, `at 14:00`, `الساعة 9:30 صباحاً`, and `الساعة 5 مساءً` continue to parse correctly.
+- **Voice transcript flow**: tasks created through voice commands now run through `AIService.analyzeTaskText`, so spoken priority, date/time, and category cues are applied automatically.
+
+### 2. NLP Suggestions in Task Editor
+- **Category suggestion**: the smart-suggestions panel now displays the suggested category alongside priority and date, with a new one-tap `Apply Category` action (localized in English and Arabic).
+- **User-choice protection**: once a category is manually selected (or the screen edits an existing task), NLP analysis no longer overwrites it; explicit Apply buttons still let the user adopt a suggestion.
+
+### 3. Multi-Tag Filtering (Verified)
+- `TaskFilter` continues to support multi-select `Set<String> tags` with OR matching, `toggleTag`, `copyWith`, `isActive`, `activeFiltersCount`, and full equality/`hashCode` semantics.
+- `allTagsProvider` exposes distinct sorted tags; `QuickFilters` toggles multiple tags; `TaskCardWidget` renders tag chips in both Light and Dark themes.
+
+### 4. App Launcher Quick Actions
+- `AppShortcutsService` registers `action_add_task`, `action_voice`, and `action_stats` with platform guards (`kIsWeb` and Android/iOS only) so desktop, web, and test environments never throw.
+- `action_voice` now has a real handler: it resets navigation to the home screen and opens the voice input sheet via a pending-request flag that survives cold starts.
+
+### 5. Zero Schema Changes
+- **Hive compatibility preserved**: no `@HiveType`, `@HiveField`, type adapter, or field index was added, removed, or modified. Existing encrypted AES-256 boxes open and decrypt without migration.
+
+### 6. Version Sync
+- `pubspec.yaml` set to `1.0.16+1`; `main.dart` startup log, `settings_screen.dart` fallback, `editorial_hero_header.dart`, `backup_service.dart` export metadata, `app_logo.dart` brand badge, both `.arb` localization files (`suggestedCategory`, `applyCategory` added), and `app_logo_test.dart` updated; localizations regenerated via `flutter gen-l10n`.
+
+---
+
+## What's New in v1.0.15
 
 ### 1. Test Suite Lint Cleanup
 - **Removed unused variable**: deleted the unused `yesterday` local in `test/models/recurrence_rule_test.dart` (`unused_local_variable` warning).
