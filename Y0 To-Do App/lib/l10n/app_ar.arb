@@ -169,7 +169,7 @@
 
   "aboutSection": "حول التطبيق",
   "aboutAppLabel": "معلومات التطبيق",
-  "aboutAppSubtitle": "Y0 To-Do App v1.0.13",
+  "aboutAppSubtitle": "Y0 To-Do App v1.0.15",
   "aboutAppDescription": "تطبيق مهام احترافي مع دعم كامل للغتين العربية والإنجليزية، التشفير الآمن AES-256، وترتيب المهام بالأولوية.",
   "resetSettingsLabel": "إعادة تعيين الإعدادات",
   "resetSettingsSubtitle": "استعادة جميع الإعدادات الافتراضية",
@@ -268,5 +268,11 @@
   "tagsFilterTitle": "فلترة بالوسوم",
   "noTagsMessage": "لا توجد وسوم",
   "tagAdded": "تمت إضافة الوسم",
-  "tagRemoved": "تم حذف الوسم"
+  "tagRemoved": "تم حذف الوسم",
+
+  "notCompleted": "لم تنجح",
+  "markNotCompletedTooltip": "تعليم كغير منجزة",
+  "taskNotCompletedSnackBar": "تم تعليم المهمة كغير منجزة",
+  "restoreTaskTooltip": "إعادة إلى المهام المعلقة",
+  "taskRestoredSnackBar": "تمت إعادة المهمة إلى المعلقة"
 }

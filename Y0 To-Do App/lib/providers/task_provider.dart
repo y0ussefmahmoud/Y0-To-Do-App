@@ -211,6 +211,56 @@ class TasksNotifier extends StateNotifier<List<Task>> {
     }
   }
 
+  /// Marks a task as not completed / failed.
+  ///
+  /// The task keeps [Task.isDone] false and stores the failure timestamp in
+  /// [Task.completedAt], which makes it [Task.isFailed] and [Task.isArchived].
+  /// Pending notifications for the task are cancelled.
+  Future<void> markNotCompleted(String id) async {
+    try {
+      final notificationService = _ref.read(notificationServiceProvider);
+      await notificationService.cancelTaskNotification(id);
+
+      await _repo.markAsFailed(id);
+      await refresh();
+      ErrorHandler.logSuccess('Task marked as not completed: $id');
+    } catch (e, stackTrace) {
+      ErrorHandler.handleError(e, stackTrace, context: 'TasksNotifier.markNotCompleted');
+      try {
+        await refresh();
+      } catch (refreshError) {
+        ErrorHandler.handleError(refreshError, null, context: 'TasksNotifier.markNotCompleted.refresh');
+      }
+    }
+  }
+
+  /// Restores a failed task back to the active pending list.
+  Future<void> restoreTask(String id) async {
+    try {
+      await _repo.restoreToPending(id);
+      final task = _repo.getAll().firstWhere((t) => t.id == id);
+      final settings = _ref.read(settingsProvider);
+      if (settings.notificationsEnabled && task.dueDate != null) {
+        final notificationService = _ref.read(notificationServiceProvider);
+        await notificationService.scheduleTaskNotification(task, settings.notificationMinutesBefore);
+
+        if (settings.exactTimeNotificationsEnabled) {
+          await notificationService.scheduleExactTimeNotification(task);
+        }
+      }
+
+      await refresh();
+      ErrorHandler.logSuccess('Task restored to pending: $id');
+    } catch (e, stackTrace) {
+      ErrorHandler.handleError(e, stackTrace, context: 'TasksNotifier.restoreTask');
+      try {
+        await refresh();
+      } catch (refreshError) {
+        ErrorHandler.handleError(refreshError, null, context: 'TasksNotifier.restoreTask.refresh');
+      }
+    }
+  }
+
   /// Toggles checklist completion status for a subtask within a parent task.
   Future<void> toggleSubTask(String taskId, String subTaskId) async {
     try {

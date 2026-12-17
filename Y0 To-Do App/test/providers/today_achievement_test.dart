@@ -166,6 +166,10 @@ class FakeTasksNotifier extends StateNotifier<List<Task>> implements TasksNotifi
   @override
   Future<void> toggleDone(String id) async {}
   @override
+  Future<void> markNotCompleted(String id) async {}
+  @override
+  Future<void> restoreTask(String id) async {}
+  @override
   Future<void> update(Task task) async {}
   @override
   Future<void> loadNextPage() async {}

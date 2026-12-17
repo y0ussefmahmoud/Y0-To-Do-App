@@ -382,7 +382,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutAppLabel => 'معلومات التطبيق';
 
   @override
-  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.13';
+  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.15';
 
   @override
   String get aboutAppDescription =>
@@ -600,4 +600,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tagRemoved => 'تم حذف الوسم';
+
+  @override
+  String get notCompleted => 'لم تنجح';
+
+  @override
+  String get markNotCompletedTooltip => 'تعليم كغير منجزة';
+
+  @override
+  String get taskNotCompletedSnackBar => 'تم تعليم المهمة كغير منجزة';
+
+  @override
+  String get restoreTaskTooltip => 'إعادة إلى المهام المعلقة';
+
+  @override
+  String get taskRestoredSnackBar => 'تمت إعادة المهمة إلى المعلقة';
 }

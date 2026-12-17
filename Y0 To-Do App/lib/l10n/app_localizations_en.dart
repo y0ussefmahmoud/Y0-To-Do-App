@@ -389,7 +389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutAppLabel => 'App Information';
 
   @override
-  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.13';
+  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.15';
 
   @override
   String get aboutAppDescription =>
@@ -607,4 +607,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagRemoved => 'Tag removed';
+
+  @override
+  String get notCompleted => 'Not completed';
+
+  @override
+  String get markNotCompletedTooltip => 'Mark as not completed';
+
+  @override
+  String get taskNotCompletedSnackBar => 'Task marked as not completed';
+
+  @override
+  String get restoreTaskTooltip => 'Restore to pending';
+
+  @override
+  String get taskRestoredSnackBar => 'Task restored to pending';
 }

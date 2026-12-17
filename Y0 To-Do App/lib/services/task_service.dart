@@ -44,6 +44,16 @@ class TaskService {
     await _ref.read(tasksProvider.notifier).delete(taskId);
   }
 
+  /// Marks a task as not completed / failed and cancels its reminders.
+  Future<void> markTaskNotCompleted(String taskId) async {
+    await _ref.read(tasksProvider.notifier).markNotCompleted(taskId);
+  }
+
+  /// Restores a failed task back to the active pending list.
+  Future<void> restoreTask(String taskId) async {
+    await _ref.read(tasksProvider.notifier).restoreTask(taskId);
+  }
+
   /// Reschedules all notifications based on current settings.
   Future<void> rescheduleAllNotifications() async {
     await _ref.read(tasksProvider.notifier).rescheduleAllNotifications();

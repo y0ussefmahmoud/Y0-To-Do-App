@@ -803,7 +803,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAppSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'Y0 To-Do App v1.0.13'**
+  /// **'Y0 To-Do App v1.0.15'**
   String get aboutAppSubtitle;
 
   /// No description provided for @aboutAppDescription.
@@ -1213,6 +1213,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم حذف الوسم'**
   String get tagRemoved;
+
+  /// No description provided for @notCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تنجح'**
+  String get notCompleted;
+
+  /// No description provided for @markNotCompletedTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليم كغير منجزة'**
+  String get markNotCompletedTooltip;
+
+  /// No description provided for @taskNotCompletedSnackBar.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعليم المهمة كغير منجزة'**
+  String get taskNotCompletedSnackBar;
+
+  /// No description provided for @restoreTaskTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة إلى المهام المعلقة'**
+  String get restoreTaskTooltip;
+
+  /// No description provided for @taskRestoredSnackBar.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إعادة المهمة إلى المعلقة'**
+  String get taskRestoredSnackBar;
 }
 
 class _AppLocalizationsDelegate

@@ -107,11 +107,19 @@ class Task {
     return dueDate!.hour != 0 || dueDate!.minute != 0;
   }
 
+  /// Indicates whether the task was explicitly marked as "not completed" (failed).
+  ///
+  /// Represented by a non-null [completedAt] timestamp while [isDone] remains
+  /// false. This reuses the existing Hive field 13, so no schema change is
+  /// required and legacy records remain fully compatible.
+  bool get isFailed => !isDone && completedAt != null;
+
   /// Determines if the task meets archive criteria:
   /// 1. Task is completed (isDone == true).
-  /// 2. Or task is overdue by more than 30 days past its due date.
+  /// 2. Task was marked as not completed / failed (isFailed == true).
+  /// 3. Or task is overdue by more than 30 days past its due date.
   bool get isArchived {
-    if (isDone) return true;
+    if (isDone || isFailed) return true;
     if (dueDate != null) {
       return DateTime.now().difference(dueDate!).inDays > 30;
     }

@@ -12,6 +12,19 @@ import 'package:timezone/timezone.dart' as tz;
 import '../models/task.dart';
 import '../utils/error_handler.dart';
 
+/// Notification action identifiers shared by the scheduler, handler,
+/// and the background notification entrypoint.
+abstract final class NotificationActionIds {
+  /// Marks the task as completed.
+  static const String complete = 'complete';
+
+  /// Snoozes the reminder by 15 minutes.
+  static const String snooze = 'snooze';
+
+  /// Snoozes the reminder until 9:00 AM the next day.
+  static const String snoozeTomorrow = 'snooze_tomorrow';
+}
+
 /// Notification Scheduler component.
 /// 
 /// Responsible for scheduling, rescheduling, and cancelling local task notifications.
@@ -24,6 +37,79 @@ class NotificationScheduler {
   bool _isInitialized = false;
 
   NotificationScheduler(this._plugin);
+
+  /// Notification ID for the standard reminder scheduled before the due date.
+  static int reminderNotificationId(String taskId) => taskId.hashCode & 0x7FFFFFFF;
+
+  /// Notification ID for the exact-time reminder fired at the due date.
+  static int exactNotificationId(String taskId) => (taskId.hashCode + 2000) & 0x7FFFFFFF;
+
+  /// Notification ID for the 15-minute snoozed reminder.
+  static int snoozeNotificationId(String taskId) => (taskId.hashCode + 1000) & 0x7FFFFFFF;
+
+  /// Notification ID for the next-morning snoozed reminder.
+  static int snoozeTomorrowNotificationId(String taskId) => (taskId.hashCode + 1500) & 0x7FFFFFFF;
+
+  /// All notification IDs associated with [taskId] (scheduled and snoozed variants).
+  static List<int> allNotificationIds(String taskId) => [
+        reminderNotificationId(taskId),
+        exactNotificationId(taskId),
+        snoozeNotificationId(taskId),
+        snoozeTomorrowNotificationId(taskId),
+      ];
+
+  /// Builds the shared notification details including the action buttons.
+  NotificationDetails _buildTaskNotificationDetails({
+    required String channelId,
+    required String channelName,
+    required String channelDescription,
+    required Importance importance,
+    required Priority priority,
+    required String categoryIdentifier,
+  }) {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        channelId,
+        channelName,
+        channelDescription: channelDescription,
+        importance: importance,
+        priority: priority,
+        enableVibration: true,
+        playSound: true,
+        icon: null,
+        actions: const [
+          AndroidNotificationAction(
+            NotificationActionIds.complete,
+            'إكمال',
+            titleColor: Color(0xFF06D6A0),
+          ),
+          AndroidNotificationAction(
+            NotificationActionIds.snooze,
+            'تأجيل (15 د)',
+            titleColor: Color(0xFF6366F1),
+          ),
+          AndroidNotificationAction(
+            NotificationActionIds.snoozeTomorrow,
+            'صباح الغد',
+            titleColor: Color(0xFFFF9800),
+          ),
+        ],
+      ),
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+        categoryIdentifier: categoryIdentifier,
+      ),
+    );
+  }
+
+  /// Cancels every pending and shown notification associated with [taskId].
+  Future<void> _cancelAllTaskNotifications(String taskId) async {
+    for (final id in allNotificationIds(taskId)) {
+      await _plugin.cancel(id);
+    }
+  }
 
   /// Initializes the scheduler.
   void initialize() {
@@ -57,44 +143,17 @@ class NotificationScheduler {
       }
 
       await _plugin.zonedSchedule(
-        (task.id.hashCode & 0x7FFFFFFF),
+        reminderNotificationId(task.id),
         'تذكير بمهمة',
         task.title,
         tz.TZDateTime.from(notificationTime, tz.local),
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'tasks_channel',
-            'إشعارات المهام',
-            channelDescription: 'إشعارات للمهام القريبة من موعدها',
-            importance: Importance.high,
-            priority: Priority.high,
-            enableVibration: true,
-            playSound: true,
-            icon: null,
-            actions: [
-              AndroidNotificationAction(
-                'complete',
-                'إكمال',
-                titleColor: Color(0xFF06D6A0),
-              ),
-              AndroidNotificationAction(
-                'snooze',
-                'تأجيل (15 د)',
-                titleColor: Color(0xFF6366F1),
-              ),
-              AndroidNotificationAction(
-                'snooze_tomorrow',
-                'صباح الغد',
-                titleColor: Color(0xFFFF9800),
-              ),
-            ],
-          ),
-          iOS: DarwinNotificationDetails(
-            presentAlert: true,
-            presentBadge: true,
-            presentSound: true,
-            categoryIdentifier: 'tasks_category',
-          ),
+        _buildTaskNotificationDetails(
+          channelId: 'tasks_channel',
+          channelName: 'إشعارات المهام',
+          channelDescription: 'إشعارات للمهام القريبة من موعدها',
+          importance: Importance.high,
+          priority: Priority.high,
+          categoryIdentifier: 'tasks_category',
         ),
         uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
         payload: task.id,
@@ -131,44 +190,17 @@ class NotificationScheduler {
       }
 
       await _plugin.zonedSchedule(
-        ((task.id.hashCode + 2000) & 0x7FFFFFFF),
+        exactNotificationId(task.id),
         'مهمة مستحقة الآن',
         task.title,
         tz.TZDateTime.from(notificationTime, tz.local),
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'exact_tasks_channel',
-            'إشعارات المهام الدقيقة',
-            channelDescription: 'إشعارات تظهر في الوقت المحدد تماماً للمهام',
-            importance: Importance.max,
-            priority: Priority.max,
-            enableVibration: true,
-            playSound: true,
-            icon: null,
-            actions: [
-              AndroidNotificationAction(
-                'complete',
-                'إكمال',
-                titleColor: Color(0xFF06D6A0),
-              ),
-              AndroidNotificationAction(
-                'snooze',
-                'تأجيل (15 د)',
-                titleColor: Color(0xFF6366F1),
-              ),
-              AndroidNotificationAction(
-                'snooze_tomorrow',
-                'صباح الغد',
-                titleColor: Color(0xFFFF9800),
-              ),
-            ],
-          ),
-          iOS: DarwinNotificationDetails(
-            presentAlert: true,
-            presentBadge: true,
-            presentSound: true,
-            categoryIdentifier: 'exact_tasks_category',
-          ),
+        _buildTaskNotificationDetails(
+          channelId: 'exact_tasks_channel',
+          channelName: 'إشعارات المهام الدقيقة',
+          channelDescription: 'إشعارات تظهر في الوقت المحدد تماماً للمهام',
+          importance: Importance.max,
+          priority: Priority.max,
+          categoryIdentifier: 'exact_tasks_category',
         ),
         uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
         payload: task.id,
@@ -186,9 +218,8 @@ class NotificationScheduler {
     if (!_isInitialized) return;
 
     try {
-      await _plugin.cancel(taskId.hashCode & 0x7FFFFFFF);
-      await _plugin.cancel((taskId.hashCode + 2000) & 0x7FFFFFFF);
-      ErrorHandler.logSuccess('Notification cancelled for task: $taskId');
+      await _cancelAllTaskNotifications(taskId);
+      ErrorHandler.logSuccess('All notifications cancelled for task: $taskId');
     } catch (e) {
       ErrorHandler.handleError(e, null, context: 'NotificationScheduler.cancelTaskNotification');
     }
@@ -245,82 +276,75 @@ class NotificationScheduler {
     }
   }
 
-  /// Snoozes a task reminder notification by 15 minutes.
-  Future<void> snoozeNotification(String taskId) async {
+  /// Snoozes all reminders for [task] by [delay].
+  ///
+  /// Cancels every existing notification for the task (including the one that
+  /// was tapped) and schedules a single snoozed reminder that retains the
+  /// Complete / Snooze / Tomorrow action buttons.
+  Future<void> snoozeNotification(Task task, Duration delay) async {
     if (!_isInitialized) return;
 
     try {
-      final snoozeTime = DateTime.now().add(const Duration(minutes: 15));
-      
+      await _cancelAllTaskNotifications(task.id);
+
+      final snoozeTime = DateTime.now().add(delay);
+
       await _plugin.zonedSchedule(
-        ((taskId.hashCode + 1000) & 0x7FFFFFFF),
+        snoozeNotificationId(task.id),
         'تذكير مؤجل',
-        'تم تأجيل هذا الإشعار لـ 15 دقيقة',
+        task.title,
         tz.TZDateTime.from(snoozeTime, tz.local),
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'tasks_channel',
-            'إشعارات المهام',
-            channelDescription: 'إشعارات للمهام القريبة من موعدها',
-            importance: Importance.high,
-            priority: Priority.high,
-            enableVibration: true,
-            playSound: true,
-            icon: null,
-          ),
-          iOS: DarwinNotificationDetails(
-            presentAlert: true,
-            presentBadge: true,
-            presentSound: true,
-          ),
+        _buildTaskNotificationDetails(
+          channelId: 'tasks_channel',
+          channelName: 'إشعارات المهام',
+          channelDescription: 'إشعارات للمهام القريبة من موعدها',
+          importance: Importance.high,
+          priority: Priority.high,
+          categoryIdentifier: 'tasks_category',
         ),
         uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-        payload: taskId,
+        payload: task.id,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       );
 
-      ErrorHandler.logSuccess('Notification snoozed for task: $taskId');
+      ErrorHandler.logSuccess('Notification snoozed for task: ${task.id}');
     } catch (e) {
       ErrorHandler.handleError(e, null, context: 'NotificationScheduler.snoozeNotification');
     }
   }
 
-  /// Snoozes a task reminder notification until 9:00 AM tomorrow.
-  Future<void> snoozeTomorrowNotification(String taskId) async {
+  /// Snoozes all reminders for [task] until 9:00 AM tomorrow.
+  ///
+  /// Cancels every existing notification for the task and schedules a single
+  /// snoozed reminder that retains the action buttons.
+  Future<void> snoozeTomorrowNotification(Task task) async {
     if (!_isInitialized) return;
 
     try {
+      await _cancelAllTaskNotifications(task.id);
+
       final now = DateTime.now();
       final tomorrowNineAm = DateTime(now.year, now.month, now.day + 1, 9, 0);
 
       await _plugin.zonedSchedule(
-        ((taskId.hashCode + 1500) & 0x7FFFFFFF),
+        snoozeTomorrowNotificationId(task.id),
         'تذكير مؤجل للغد',
-        'تم تأجيل هذا الإشعار إلى صباح الغد (9:00 ص)',
+        task.title,
         tz.TZDateTime.from(tomorrowNineAm, tz.local),
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'tasks_channel',
-            'إشعارات المهام',
-            channelDescription: 'إشعارات للمهام القريبة من موعدها',
-            importance: Importance.high,
-            priority: Priority.high,
-            enableVibration: true,
-            playSound: true,
-            icon: null,
-          ),
-          iOS: DarwinNotificationDetails(
-            presentAlert: true,
-            presentBadge: true,
-            presentSound: true,
-          ),
+        _buildTaskNotificationDetails(
+          channelId: 'tasks_channel',
+          channelName: 'إشعارات المهام',
+          channelDescription: 'إشعارات للمهام القريبة من موعدها',
+          importance: Importance.high,
+          priority: Priority.high,
+          categoryIdentifier: 'tasks_category',
         ),
         uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-        payload: taskId,
+        payload: task.id,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       );
 
-      ErrorHandler.logSuccess('Notification snoozed until tomorrow 9AM for task: $taskId');
+      ErrorHandler.logSuccess('Notification snoozed until tomorrow 9AM for task: ${task.id}');
     } catch (e) {
       ErrorHandler.handleError(e, null, context: 'NotificationScheduler.snoozeTomorrowNotification');
     }

@@ -24,7 +24,14 @@ class NotificationInitializer {
   /// Notification tap callback handler.
   final Function(NotificationResponse)? onNotificationTap;
 
-  NotificationInitializer(this._plugin, {this.onNotificationTap});
+  /// Background isolate callback for notification action buttons.
+  final void Function(NotificationResponse)? onBackgroundNotificationResponse;
+
+  NotificationInitializer(
+    this._plugin, {
+    this.onNotificationTap,
+    this.onBackgroundNotificationResponse,
+  });
 
   /// Initializes notification services, permissions, and platform-specific channels.
   /// 
@@ -101,6 +108,7 @@ class NotificationInitializer {
         onDidReceiveNotificationResponse: onNotificationTap ?? (response) {
           ErrorHandler.logInfo('Notification received: ${response.payload}');
         },
+        onDidReceiveBackgroundNotificationResponse: onBackgroundNotificationResponse,
       );
       ErrorHandler.logSuccess('Plugin initialized successfully');
 

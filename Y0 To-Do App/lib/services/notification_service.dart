@@ -11,6 +11,7 @@ import '../models/task.dart';
 import 'notification_scheduler.dart';
 import 'notification_handler.dart';
 import 'notification_initializer.dart';
+import 'notification_background_handler.dart';
 
 /// Local Notification Service facade.
 /// 
@@ -42,9 +43,13 @@ class NotificationService {
 
   /// Initializes internal modular sub-components.
   void _initializeComponents() {
-    _initializer = NotificationInitializer(_plugin, onNotificationTap: onNotificationTapped);
+    _initializer = NotificationInitializer(
+      _plugin,
+      onNotificationTap: onNotificationTapped,
+      onBackgroundNotificationResponse: notificationBackgroundHandler,
+    );
     _scheduler = NotificationScheduler(_plugin);
-    _handler = NotificationHandler();
+    _handler = NotificationHandler(_scheduler);
   }
 
   /// Initializes the local notification service.
@@ -91,14 +96,14 @@ class NotificationService {
     return await _scheduler.getPendingNotifications();
   }
 
-  /// Snoozes a task reminder notification by 15 minutes.
-  Future<void> snoozeNotification(String taskId) async {
-    await _scheduler.snoozeNotification(taskId);
+  /// Snoozes all reminders for [task] by [delay].
+  Future<void> snoozeNotification(Task task, Duration delay) async {
+    await _scheduler.snoozeNotification(task, delay);
   }
 
-  /// Snoozes a task reminder notification until 9:00 AM tomorrow.
-  Future<void> snoozeTomorrowNotification(String taskId) async {
-    await _scheduler.snoozeTomorrowNotification(taskId);
+  /// Snoozes all reminders for [task] until 9:00 AM tomorrow.
+  Future<void> snoozeTomorrowNotification(Task task) async {
+    await _scheduler.snoozeTomorrowNotification(task);
   }
 
   /// Registers the root Navigator key for UI routing upon notification tap.

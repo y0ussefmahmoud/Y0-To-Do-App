@@ -81,6 +81,28 @@ class TaskCardWidget extends ConsumerWidget {
     });
   }
 
+  void _markNotCompleted(BuildContext context, WidgetRef ref, Task task) {
+    final taskService = TaskService(ref);
+    taskService.markTaskNotCompleted(task.id);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.taskNotCompletedSnackBar),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _restoreTask(BuildContext context, WidgetRef ref, Task task) {
+    final taskService = TaskService(ref);
+    taskService.restoreTask(task.id);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.taskRestoredSnackBar),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   void _deleteTask(BuildContext context, WidgetRef ref, Task task) {
     showDialog(
       context: context,
@@ -169,19 +191,25 @@ class TaskCardWidget extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                         style: context.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          decoration: task.isDone ? TextDecoration.lineThrough : null,
-                          color: task.isDone
+                          decoration: (task.isDone || task.isFailed) ? TextDecoration.lineThrough : null,
+                          color: (task.isDone || task.isFailed)
                               ? context.colorScheme.onSurface.withValues(alpha: 0.45)
                               : context.colorScheme.onSurface,
                         ),
                       ),
-                      // Badges: recurring, subtasks, exact time, tags
-                      if (task.isRecurring || task.subtasks.isNotEmpty || task.hasTime || task.tags.isNotEmpty) ...[
+                      // Badges: failed status, recurring, subtasks, exact time, tags
+                      if (task.isFailed || task.isRecurring || task.subtasks.isNotEmpty || task.hasTime || task.tags.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Wrap(
                           spacing: 6,
                           runSpacing: 4,
                           children: [
+                            if (task.isFailed)
+                              _BadgeChip(
+                                label: context.l10n.notCompleted,
+                                icon: Icons.cancel_outlined,
+                                color: Colors.red.shade400,
+                              ),
                             if (task.hasTime)
                               _BadgeChip(
                                 label: DateFormat.jm(Localizations.localeOf(context).languageCode).format(task.dueDate!),
@@ -264,6 +292,30 @@ class TaskCardWidget extends ConsumerWidget {
                       color: context.colorScheme.primary,
                     ),
                   ),
+                  if (task.isFailed)
+                    SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(Icons.undo, size: 16),
+                        tooltip: context.l10n.restoreTaskTooltip,
+                        onPressed: () => _restoreTask(context, ref, task),
+                        color: Colors.orange.shade700,
+                      ),
+                    )
+                  else if (!task.isDone)
+                    SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(Icons.cancel_outlined, size: 16),
+                        tooltip: context.l10n.markNotCompletedTooltip,
+                        onPressed: () => _markNotCompleted(context, ref, task),
+                        color: context.colorScheme.error.withValues(alpha: 0.7),
+                      ),
+                    ),
                   SizedBox(
                     width: 32,
                     height: 32,

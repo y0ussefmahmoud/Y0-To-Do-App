@@ -466,7 +466,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showAboutDialog(
       context: context,
       applicationName: context.l10n.appTitle,
-      applicationVersion: packageInfo.version.isEmpty ? '1.0.13' : packageInfo.version,
+      applicationVersion: packageInfo.version.isEmpty ? '1.0.15' : packageInfo.version,
       applicationIcon: const AppLogo(size: 48, showShadow: true),
       children: [
         Text(context.l10n.aboutAppDescription),

@@ -201,8 +201,8 @@ void main() {
       expect(taskWithoutSubtasks.completedSubtasksCount, equals(0));
       expect(taskWithoutSubtasks.subtasksProgress, equals(0.0));
 
-      final sub1 = SubTask(id: 's1', title: 'Subtask 1', isDone: true);
-      final sub2 = SubTask(id: 's2', title: 'Subtask 2', isDone: false);
+      const sub1 = SubTask(id: 's1', title: 'Subtask 1', isDone: true);
+      const sub2 = SubTask(id: 's2', title: 'Subtask 2', isDone: false);
       final taskWithSubtasks = Task(
         id: 'ts2',
         title: 'Task with subtasks',
@@ -221,7 +221,7 @@ void main() {
       final recurringTask = Task(
         id: 't-rec',
         title: 'Recurring Task',
-        recurrenceRule: RecurrenceRule(
+        recurrenceRule: const RecurrenceRule(
           frequency: RecurrenceFrequency.daily,
           interval: 1,
         ),
@@ -242,13 +242,13 @@ void main() {
       final task = Task(
         id: 't-v340',
         title: 'v3.4.0 Task',
-        recurrenceRule: RecurrenceRule(
+        recurrenceRule: const RecurrenceRule(
           frequency: RecurrenceFrequency.weekly,
           interval: 2,
         ),
         subtasks: [
-          SubTask(id: 's10', title: 'Sub 1', isDone: true),
-          SubTask(id: 's20', title: 'Sub 2', isDone: false),
+          const SubTask(id: 's10', title: 'Sub 1', isDone: true),
+          const SubTask(id: 's20', title: 'Sub 2', isDone: false),
         ],
         tags: ['urgent', 'project'],
         completedAt: DateTime(2026, 9, 4, 12, 0),

@@ -2,7 +2,7 @@
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.24.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.5.x-0175C2?logo=dart&logoColor=white)
-![Version](https://img.shields.io/badge/Version-1.0.13-66BB6A)
+![Version](https://img.shields.io/badge/Version-1.0.15-66BB6A)
 ![Tests](https://img.shields.io/badge/Tests-100%25%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-96%25-brightgreen)
 ![Analyzer](https://img.shields.io/badge/analyzer-0%20errors-brightgreen)
@@ -13,7 +13,50 @@
 
 ---
 
-## What's New in v1.0.13 (Latest Release)
+## What's New in v1.0.15 (Latest Release)
+
+### 1. Test Suite Lint Cleanup
+- **Removed unused variable**: deleted the unused `yesterday` local in `test/models/recurrence_rule_test.dart` (`unused_local_variable` warning).
+- **Const constructor fixes**: applied `prefer_const_constructors` corrections across `test/models/recurrence_rule_test.dart` (5 sites) and `test/models/task_test.dart` (6 sites) via `dart fix --apply`.
+- **Zero behavioral changes**: all edits are compile-time lint cleanups only; no test logic, assertions, or production code was modified.
+
+### 2. Full Project Analysis Clean
+- **`flutter analyze` (whole project)**: 0 errors, 0 warnings, 0 lints across both `lib/` and `test/`.
+- **`flutter analyze lib`**: no issues found.
+- **`flutter test`**: 100% pass rate maintained.
+
+### 3. Zero Schema Changes
+- **Hive compatibility preserved**: no `@HiveType`, `@HiveField`, type adapter, or field index was added, removed, or modified. Existing encrypted AES-256 boxes open and decrypt without migration.
+
+### 4. Version Sync
+- `pubspec.yaml` set to `1.0.15+1`; `main.dart` startup log, `settings_screen.dart` fallback, `editorial_hero_header.dart`, `backup_service.dart` export metadata, `app_logo.dart` brand badge, and both `.arb` localization files updated and regenerated via `flutter gen-l10n`.
+
+---
+
+## What's New in v1.0.14
+
+### 1. Notification Action Buttons Fix
+- **Snooze actions now work**: the 15-minute and next-morning (09:00) snooze handlers previously only logged a message and never rescheduled anything. They now cancel all existing notifications for the task and schedule a real snoozed reminder that retains the Complete / Snooze / Tomorrow action buttons.
+- **Background isolate support**: added a `@pragma('vm:entry-point')` background notification handler registered via `onDidReceiveBackgroundNotificationResponse`, so action buttons work even when the app is terminated or in the background.
+- **Encrypted storage fallback fixed**: the direct Hive fallback path previously opened `tasksBox` without the AES-256 cipher, so completion silently failed on encrypted databases. A shared `openTasksBox()` helper now resolves the cipher from secure storage with a plain-open fallback for legacy data.
+- **Notifications are dismissed after actions**: tapping Complete, Snooze, or Tomorrow now cancels every notification ID associated with the task (reminder, exact-time, and both snooze variants), preventing stale notifications from lingering.
+- **Completion timestamp recorded**: the Hive fallback completion path now sets `completedAt`, keeping statistics and the weekly chart accurate.
+
+### 2. "Not Completed / Failed" Task State
+- **New failed state without schema changes**: a task marked as not completed stores the timestamp in the existing `completedAt` field (Hive field 13) while `isDone` stays false. The new `Task.isFailed` getter (`!isDone && completedAt != null`) distinguishes failures from completions with zero Hive schema modifications and full backward compatibility.
+- **Automatic archiving**: failed tasks satisfy `Task.isArchived`, so they leave the pending lists and appear under the Archive filter, keeping task lists, filters, and statistics clean.
+- **Task card actions**: pending tasks show a "Mark as not completed" (لم تنجح) action button; failed tasks show a red "Not completed" badge, struck-through title, and a restore (undo) action that returns them to pending and reschedules reminders.
+- **Full localization**: new strings added to `app_en.arb` and `app_ar.arb` with regenerated `app_localizations`.
+- **Backup safe**: the failed state round-trips through `Task.toJson`/`Task.fromJson`, so exports and restores preserve it.
+
+### 3. Audit, Tests, and Version Sync
+- **Static analysis clean**: `flutter analyze lib` reports no issues.
+- **Automated tests**: `flutter test` passes at 100%, including new coverage for the failed-state model logic, repository `markAsFailed`/`restoreToPending`, JSON round-trip, notification scheduler ID coverage, and notification action dispatch (complete/snooze/snooze-tomorrow).
+- **Version strings synchronized**: `pubspec.yaml` (`1.0.14+1`), `main.dart` startup log, `settings_screen.dart` fallback, `editorial_hero_header.dart`, `backup_service.dart` export metadata, `app_logo.dart` brand badge, and both `.arb` localization files.
+
+---
+
+## What's New in v1.0.13
 
 ### 1. Task Priority Indicator Color Fix
 - **Corrected high-priority color token**: `Y0DesignSystem.priorityHigh` was a faded pink (`0xFFffb4ab`, Material errorContainer tone) and has been updated to solid red (`0xFFD32F2F`, matching `Colors.red.shade700` used by the priority selector in `AddEditTaskScreen`).

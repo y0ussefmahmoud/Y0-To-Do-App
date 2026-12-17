@@ -51,7 +51,7 @@ Future<void> main() async {
 
   // Initialize centralized logging and error reporting
   ErrorHandler.initialize();
-  ErrorHandler.logInfo('Starting Y0 To-Do App v1.0.13 initialization');
+  ErrorHandler.logInfo('Starting Y0 To-Do App v1.0.15 initialization');
 
   try {
     // 1. Initialize Hive storage engine

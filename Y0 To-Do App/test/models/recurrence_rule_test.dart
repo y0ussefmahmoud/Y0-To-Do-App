@@ -13,7 +13,7 @@ void main() {
     final baseDate = DateTime(2026, 9, 4, 10, 0); // Thursday 2026-09-04
 
     test('Daily recurrence moves exactly 1 day forward', () {
-      final rule = RecurrenceRule(frequency: RecurrenceFrequency.daily, interval: 1);
+      const rule = RecurrenceRule(frequency: RecurrenceFrequency.daily, interval: 1);
       final next = rule.calculateNextDueDate(baseDate);
       expect(next, isNotNull);
       expect(next!.year, equals(2026));
@@ -22,19 +22,19 @@ void main() {
     });
 
     test('Daily recurrence with interval 3 moves 3 days forward', () {
-      final rule = RecurrenceRule(frequency: RecurrenceFrequency.daily, interval: 3);
+      const rule = RecurrenceRule(frequency: RecurrenceFrequency.daily, interval: 3);
       final next = rule.calculateNextDueDate(baseDate);
       expect(next!.day, equals(7));
     });
 
     test('Weekly recurrence moves exactly 7 days forward', () {
-      final rule = RecurrenceRule(frequency: RecurrenceFrequency.weekly, interval: 1);
+      const rule = RecurrenceRule(frequency: RecurrenceFrequency.weekly, interval: 1);
       final next = rule.calculateNextDueDate(baseDate);
       expect(next!.day, equals(11)); // 4 + 7 = 11 September
     });
 
     test('Monthly recurrence moves exactly 1 month forward', () {
-      final rule = RecurrenceRule(frequency: RecurrenceFrequency.monthly, interval: 1);
+      const rule = RecurrenceRule(frequency: RecurrenceFrequency.monthly, interval: 1);
       final next = rule.calculateNextDueDate(baseDate);
       expect(next!.month, equals(10));
       expect(next.day, equals(4));
@@ -42,7 +42,7 @@ void main() {
 
     test('Monthly recurrence handles month overflow (end-of-month safety)', () {
       final endOfJan = DateTime(2026, 1, 31, 10, 0);
-      final rule = RecurrenceRule(frequency: RecurrenceFrequency.monthly, interval: 1);
+      const rule = RecurrenceRule(frequency: RecurrenceFrequency.monthly, interval: 1);
       final next = rule.calculateNextDueDate(endOfJan);
       expect(next!.month, equals(2));
       expect(next.day, lessThanOrEqualTo(28)); // Feb never has 31 days
@@ -70,7 +70,6 @@ void main() {
 
     test('Tasks due on non-today dates do not contaminate today calculation', () {
       final tomorrow = DateTime.now().add(const Duration(days: 1));
-      final yesterday = DateTime.now().subtract(const Duration(days: 1));
 
       final ruleTomorrow = RecurrenceRule(
         frequency: RecurrenceFrequency.daily,

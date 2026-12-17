@@ -142,7 +142,7 @@
 
   "aboutSection": "About App",
   "aboutAppLabel": "App Information",
-  "aboutAppSubtitle": "Y0 To-Do App v1.0.13",
+  "aboutAppSubtitle": "Y0 To-Do App v1.0.15",
   "aboutAppDescription": "A professional task management app with full Arabic and English support, secure AES-256 encryption, and priority sorting.",
   "resetSettingsLabel": "Reset Settings",
   "resetSettingsSubtitle": "Restore all default settings",
@@ -232,5 +232,11 @@
   "tagsFilterTitle": "Filter by Tags",
   "noTagsMessage": "No tags available",
   "tagAdded": "Tag added",
-  "tagRemoved": "Tag removed"
+  "tagRemoved": "Tag removed",
+
+  "notCompleted": "Not completed",
+  "markNotCompletedTooltip": "Mark as not completed",
+  "taskNotCompletedSnackBar": "Task marked as not completed",
+  "restoreTaskTooltip": "Restore to pending",
+  "taskRestoredSnackBar": "Task restored to pending"
 }
