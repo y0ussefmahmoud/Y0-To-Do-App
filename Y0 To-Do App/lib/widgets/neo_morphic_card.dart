@@ -1,46 +1,43 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import '../theme/y0_design_system.dart';
 
-/// 🎨 Neo-Morphic Card Widget
+/// Neo-Morphic Card container widget.
 /// 
-/// ويدجت مخصص لإنشاء بطاقات Neo-morphic بتأثير الظل الطبيعي
-/// يتبع نظام التصميم Y0DesignSystem مع الظل المحيطي الطبيعي
-/// 
-/// @author Y0 Tech Solutions
-/// @version 3.1.0
+/// Custom card implementation offering soft-focus ambient shadows and inset depth,
+/// adhering strictly to the Y0DesignSystem "No-Line" surface rule.
 class NeoMorphicCard extends StatelessWidget {
-  /// المحتوى الداخلي للبطاقة
+  /// Internal child widget content.
   final Widget child;
   
-  /// هل البطاقة مضغوقة (أقل ظل)
+  /// Whether the card appears pressed or inset.
   final bool isInset;
   
-  /// هامش البطاقة
+  /// Outer layout margin.
   final EdgeInsetsGeometry? margin;
   
-  /// حشوة البطاقة
+  /// Inner content padding.
   final EdgeInsetsGeometry? padding;
   
-  /// عرض البطاقة
+  /// Fixed width constraint.
   final double? width;
   
-  /// ارتفاع البطاقة
+  /// Fixed height constraint.
   final double? height;
   
-  /// لون الخلفية
+  /// Background surface color.
   final Color? color;
   
-  /// زوايا الاستدارة
+  /// Custom corner radii.
   final BorderRadius? borderRadius;
   
-  /// عند النقر
+  /// Tap interaction callback.
   final VoidCallback? onTap;
 
   const NeoMorphicCard({
@@ -74,7 +71,6 @@ class NeoMorphicCard extends StatelessWidget {
       child: child,
     );
     
-    // إضافة تأثير النقر إذا كان مطلوباً
     if (onTap != null) {
       card = GestureDetector(
         onTap: onTap,
@@ -85,34 +81,32 @@ class NeoMorphicCard extends StatelessWidget {
     return card;
   }
 
-  /// 🌫️ ظل مرتفع للبطاقات العادية (يتكيف مع الوضع الليلي)
+  /// Ambient elevated drop shadows adapting to dark/light brightness.
   List<BoxShadow> _getElevatedShadow(BuildContext context) {
     final isDark = context.isDarkMode;
     
     if (isDark) {
-      // Dark mode shadows - darker and more subtle
       return [
         BoxShadow(
-          color: Colors.black.withValues(alpha:0.3),
+          color: Colors.black.withValues(alpha: 0.3),
           blurRadius: 8,
           offset: const Offset(4, 4),
         ),
         BoxShadow(
-          color: context.colorScheme.surfaceContainerHigh.withValues(alpha:0.2),
+          color: context.colorScheme.surfaceContainerHigh.withValues(alpha: 0.2),
           blurRadius: 8,
           offset: const Offset(-4, -4),
         ),
       ];
     } else {
-      // Light mode shadows - original implementation
       return [
         BoxShadow(
-          color: context.colorScheme.onSurface.withValues(alpha:0.04),
+          color: context.colorScheme.onSurface.withValues(alpha: 0.04),
           blurRadius: 8,
           offset: const Offset(4, 4),
         ),
         BoxShadow(
-          color: Colors.white.withValues(alpha:0.8),
+          color: Colors.white.withValues(alpha: 0.8),
           blurRadius: 8,
           offset: const Offset(-4, -4),
         ),
@@ -120,34 +114,32 @@ class NeoMorphicCard extends StatelessWidget {
     }
   }
 
-  /// 🌑 ظل داخلي للبطاقات المضغوطة (يتكيف مع الوضع الليلي)
+  /// Inset drop shadows for recessed surfaces.
   List<BoxShadow> _getInsetShadow(BuildContext context) {
     final isDark = context.isDarkMode;
     
     if (isDark) {
-      // Dark mode inset shadows
       return [
         BoxShadow(
-          color: Colors.black.withValues(alpha:0.2),
+          color: Colors.black.withValues(alpha: 0.2),
           blurRadius: 6,
           offset: const Offset(2, 2),
         ),
         BoxShadow(
-          color: context.colorScheme.surfaceContainerHigh.withValues(alpha:0.1),
+          color: context.colorScheme.surfaceContainerHigh.withValues(alpha: 0.1),
           blurRadius: 6,
           offset: const Offset(-2, -2),
         ),
       ];
     } else {
-      // Light mode inset shadows - original implementation
       return [
         BoxShadow(
-          color: context.colorScheme.onSurface.withValues(alpha:0.06),
+          color: context.colorScheme.onSurface.withValues(alpha: 0.06),
           blurRadius: 6,
           offset: const Offset(2, 2),
         ),
         BoxShadow(
-          color: Colors.white.withValues(alpha:0.6),
+          color: Colors.white.withValues(alpha: 0.6),
           blurRadius: 6,
           offset: const Offset(-2, -2),
         ),
@@ -156,27 +148,13 @@ class NeoMorphicCard extends StatelessWidget {
   }
 }
 
-/// 🎯 Neo-Morphic Button
-/// 
-/// زر Neo-morphic مع تأثيرات الضغط والحركات الطبيعية
-/// متوافق مع نظام التصميم Y0DesignSystem
+/// Neo-morphic interactive button with press dynamics.
 class NeoMorphicButton extends StatefulWidget {
-  /// نص الزر
   final String text;
-  
-  /// أيقونة الزر (اختياري)
   final IconData? icon;
-  
-  /// عند الضغط
   final VoidCallback onPressed;
-  
-  /// هل الزر نشط
   final bool isActive;
-  
-  /// حجم الزر
   final NeoMorphicButtonSize size;
-  
-  /// لون الزر (عند التفعيل)
   final Color? activeColor;
 
   const NeoMorphicButton({
@@ -279,7 +257,6 @@ class _NeoMorphicButtonState extends State<NeoMorphicButton>
     );
   }
 
-  /// 📏 الحصول على أبعاد الزر حسب الحجم
   NeoMorphicButtonDimensions _getButtonSize() {
     switch (widget.size) {
       case NeoMorphicButtonSize.small:
@@ -315,23 +292,20 @@ class _NeoMorphicButtonState extends State<NeoMorphicButton>
     }
   }
 
-  /// 👇 معالج الضغط
   void _handlePressDown() {
     _animationController.forward();
   }
 
-  /// ☝️ معالج رفع الضغط
   void _handlePressUp() {
     _animationController.reverse();
   }
 
-  /// ❌ معالج إلغاء الضغط
   void _handlePressCancel() {
     _animationController.reverse();
   }
 }
 
-/// 📏 أبعاد زر Neo-morphic
+/// Button dimensional metrics specifications.
 class NeoMorphicButtonDimensions {
   final double? width;
   final double height;
@@ -352,24 +326,17 @@ class NeoMorphicButtonDimensions {
   });
 }
 
-/// 📐 أحجام أزرار Neo-morphic
+/// Sizing scale options for neo-morphic buttons.
 enum NeoMorphicButtonSize {
   small,
   medium,
   large,
 }
 
-/// 🔄 Neo-Morphic Switch
-/// 
-/// مفتاح تبديل Neo-morphic مع تأثيرات حركية سلسة
+/// Smooth animated neo-morphic toggle switch.
 class NeoMorphicSwitch extends StatefulWidget {
-  /// قيمة المفتاح الحالية
   final bool value;
-  
-  /// عند التغيير
   final ValueChanged<bool> onChanged;
-  
-  /// لون نشط
   final Color? activeColor;
 
   const NeoMorphicSwitch({
@@ -403,7 +370,6 @@ class _NeoMorphicSwitchState extends State<NeoMorphicSwitch>
       curve: Curves.easeInOut,
     ));
 
-    // تحديث الرسوم المتحركة مع تغير القيمة
     if (widget.value) {
       _animationController.value = 1.0;
     }
@@ -441,23 +407,20 @@ class _NeoMorphicSwitchState extends State<NeoMorphicSwitch>
             height: 28,
             borderRadius: BorderRadius.circular(14),
             color: widget.value 
-                ? activeColor.withValues(alpha:0.2)
+                ? activeColor.withValues(alpha: 0.2)
                 : context.colorScheme.surfaceContainerLow,
             padding: EdgeInsets.zero,
             child: Stack(
               children: [
-                // خلفية نشطة
                 if (widget.value)
                   Positioned.fill(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: activeColor.withValues(alpha:0.3),
+                        color: activeColor.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                   ),
-                
-                // الدائرة المتحركة
                 Positioned(
                   left: 4 + (_positionAnimation.value * 24),
                   top: 4,
@@ -467,7 +430,7 @@ class _NeoMorphicSwitchState extends State<NeoMorphicSwitch>
                     borderRadius: BorderRadius.circular(10),
                     color: widget.value 
                         ? activeColor 
-                        : context.colorScheme.onSurfaceVariant.withValues(alpha:0.4),
+                        : context.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
                     child: Container(),
                   ),
                 ),

@@ -389,7 +389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutAppLabel => 'App Information';
 
   @override
-  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.12';
+  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.13';
 
   @override
   String get aboutAppDescription =>

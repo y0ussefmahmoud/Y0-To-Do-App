@@ -1,28 +1,28 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:hive/hive.dart';
 
 part 'sub_task.g.dart';
 
-/// نموذج المهمة الفرعية (SubTask Model)
+/// SubTask checklist item model entity.
 ///
-/// يمثل بنداً في قائمة التحقق (Checklist) داخل المهمة الرئيسية
+/// Represents an individual checklist sub-item under a parent Task.
 @HiveType(typeId: 6)
 class SubTask {
-  /// معرف فريد للمهمة الفرعية
+  /// Unique identifier (UUID v4).
   @HiveField(0)
   final String id;
 
-  /// عنوان أو نص المهمة الفرعية
+  /// Subtask title description.
   @HiveField(1)
   final String title;
 
-  /// حالة إنجاز المهمة الفرعية
+  /// Completion status flag.
   @HiveField(2)
   final bool isDone;
 
@@ -32,6 +32,7 @@ class SubTask {
     this.isDone = false,
   });
 
+  /// Creates a copy of this SubTask with optional updated fields.
   SubTask copyWith({
     String? id,
     String? title,
@@ -44,6 +45,7 @@ class SubTask {
     );
   }
 
+  /// Serializes SubTask to a JSON map.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -52,6 +54,7 @@ class SubTask {
     };
   }
 
+  /// Deserializes SubTask from a JSON map.
   factory SubTask.fromJson(Map<String, dynamic> json) {
     return SubTask(
       id: json['id'] as String,

@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +23,14 @@ import 'widgets/search_section.dart';
 import 'widgets/quick_filters.dart';
 import 'widgets/task_list_widget.dart';
 
-/// 🏠 Y0 To-Do App - Refactored Home Screen (High Performance)
+/// Primary dashboard screen implementing high-performance editorial layout.
+/// 
+/// Coordinates:
+/// - Pinned brand header with logo.
+/// - Dynamic user greeting and daily progress tracker.
+/// - Search, keyword query, and smart category filters.
+/// - Virtualized sliver task feed supporting drag-and-drop reordering.
+/// - Quick speech input modal and task creation buttons.
 class HomeScreenNeoMorphic extends ConsumerWidget {
   const HomeScreenNeoMorphic({super.key});
 

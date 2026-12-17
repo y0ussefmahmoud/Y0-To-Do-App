@@ -13,7 +13,7 @@ import 'package:y0_todo_app/theme/y0_design_system.dart';
 import 'package:y0_todo_app/l10n/app_localizations.dart';
 
 void main() {
-  group('AppLogo and AppBrandHeader Tests (v1.0.12)', () {
+  group('AppLogo and AppBrandHeader Tests (v1.0.13)', () {
     testWidgets('AppLogo renders with specified dimensions', (WidgetTester tester) async {
       await tester.pumpWidget(
         const MaterialApp(
@@ -53,7 +53,7 @@ void main() {
       expect(find.byType(AppBrandHeader), findsOneWidget);
       expect(find.byType(AppLogo), findsOneWidget);
       expect(find.text('Y0 To-Do'), findsOneWidget);
-      expect(find.text('v1.0.12'), findsOneWidget);
+      expect(find.text('v1.0.13'), findsOneWidget);
     });
 
     test('Theme elevatedButtonTheme in Light Mode has high contrast non-transparent background', () {

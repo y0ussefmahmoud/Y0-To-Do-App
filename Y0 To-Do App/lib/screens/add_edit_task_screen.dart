@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
@@ -19,7 +19,16 @@ import '../widgets/subtask_checklist.dart';
 import '../widgets/recurrence_picker.dart';
 import '../theme/y0_design_system.dart';
 
-/// شاشة إضافة أو تعديل مهمة
+/// Screen for creating a new task or editing an existing one.
+/// 
+/// Supports configuring:
+/// - Title and multi-line detailed notes.
+/// - Scheduled due date and exact due time.
+/// - Recurrence rules (daily, weekly, custom interval).
+/// - Semantic priority levels (High, Medium, Low).
+/// - Categorization and custom tagging.
+/// - Hierarchical sub-task checklist.
+/// - Real-time NLP parsing and smart heuristics suggestions.
 class AddEditTaskScreen extends ConsumerStatefulWidget {
   const AddEditTaskScreen({super.key, this.task});
 
@@ -39,11 +48,8 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
   TaskCategory _category = TaskCategory.general;
   TaskAnalysis? _aiAnalysis;
 
-  // v3.4.0 fields
   RecurrenceRule? _recurrenceRule;
   List<SubTask> _subtasks = [];
-
-  // v3.5.0 tags
   List<String> _tags = [];
 
   @override
@@ -88,7 +94,6 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
     });
   }
 
-
   Future<void> _pickDueDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
@@ -100,7 +105,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
     if (picked != null) {
       setState(() {
         if (_dueDate != null) {
-          // الحفاظ على الوقت المحدد سابقاً إن وجد
+          // Preserve previously selected time components
           _dueDate = DateTime(
             picked.year,
             picked.month,
@@ -275,7 +280,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // ── حقل العنوان ───────────────────────────────────────────
+                // Task Title Field
                 TextFormField(
                   controller: _titleController,
                   decoration: InputDecoration(
@@ -288,7 +293,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ── اقتراحات الذكاء الاصطناعي ────────────────────────────
+                // NLP & AI Suggestions Box
                 if (_aiAnalysis != null)
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -333,7 +338,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
 
                 const SizedBox(height: 16),
 
-                // ── حقل الملاحظات ─────────────────────────────────────────
+                // Task Notes Field
                 TextFormField(
                   controller: _noteController,
                   decoration: InputDecoration(
@@ -344,7 +349,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ── تاريخ ووقت الاستحقاق ───────────────────────────────────
+                // Due Date & Time Picker Row
                 Row(
                   children: [
                     Expanded(
@@ -403,7 +408,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                // ── تكرار المهمة ─────────────────────────────────────────
+                // Recurrence Picker
                 if (_dueDate != null) ...[
                   RecurrencePicker(
                     selectedRule: _recurrenceRule,
@@ -412,7 +417,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                   const SizedBox(height: 20),
                 ],
 
-                // ── الأولوية ──────────────────────────────────────────────
+                // Priority Selector
                 Text(context.l10n.priorityLabel,
                     style:
                         const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
@@ -462,7 +467,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: _priority == 1
-                                  ? Colors.orange.shade800
+                                    ? Colors.orange.shade800
                                   : Colors.grey.shade700,
                               fontWeight: FontWeight.bold,
                             ),
@@ -499,7 +504,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ── التصنيف ───────────────────────────────────────────────
+                // Category Selection
                 Text(context.l10n.categoryLabel,
                     style:
                         const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
@@ -535,7 +540,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // ── المهام الفرعية (قائمة التحقق) ────────────────────────
+                // Sub-tasks Checklist
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -554,7 +559,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // ── الوسوم (Tags) ─────────────────────────────────────────
+                // Custom Tags Container
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -635,7 +640,7 @@ class _AddEditTaskScreenState extends ConsumerState<AddEditTaskScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // ── زر الحفظ الرئيسي ─────────────────────────────────────
+                // Primary Save Action Button
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(

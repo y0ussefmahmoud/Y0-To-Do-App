@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 
 part 'task_category.g.dart';
 
+/// Predefined task categories supported by the application.
 @HiveType(typeId: 2)
 enum TaskCategory {
   @HiveField(0)
@@ -29,6 +30,7 @@ enum TaskCategory {
   entertainment,
 }
 
+/// Parses a string into a matching [TaskCategory], falling back to [TaskCategory.general].
 TaskCategory taskCategoryFromString(String value) {
   try {
     return TaskCategory.values.firstWhere(
@@ -39,7 +41,9 @@ TaskCategory taskCategoryFromString(String value) {
   }
 }
 
+/// Extension providing display utilities, icons, and theme colors for [TaskCategory].
 extension TaskCategoryExtension on TaskCategory {
+  /// Returns the localized category title using active AppLocalizations.
   String localizedName(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     switch (this) {
@@ -60,25 +64,27 @@ extension TaskCategoryExtension on TaskCategory {
     }
   }
 
+  /// Default English display name for fallback rendering.
   String get displayName {
     switch (this) {
       case TaskCategory.work:
-        return 'عمل';
+        return 'Work';
       case TaskCategory.personal:
-        return 'شخصي';
+        return 'Personal';
       case TaskCategory.study:
-        return 'دراسة';
+        return 'Study';
       case TaskCategory.health:
-        return 'صحة';
+        return 'Health';
       case TaskCategory.general:
-        return 'عام';
+        return 'General';
       case TaskCategory.shopping:
-        return 'تسوق';
+        return 'Shopping';
       case TaskCategory.entertainment:
-        return 'ترفيه';
+        return 'Entertainment';
     }
   }
 
+  /// Distinct icon associated with this category.
   IconData get icon {
     switch (this) {
       case TaskCategory.work:
@@ -98,25 +104,27 @@ extension TaskCategoryExtension on TaskCategory {
     }
   }
 
+  /// Distinct brand color associated with this category.
   Color get color {
     switch (this) {
       case TaskCategory.work:
-        return const Color(0xFF3B82F6); // أزرق
+        return const Color(0xFF3B82F6); // Blue
       case TaskCategory.personal:
-        return const Color(0xFF8B5CF6); // بنفسجي
+        return const Color(0xFF8B5CF6); // Purple
       case TaskCategory.study:
-        return const Color(0xFF10B981); // أخضر
+        return const Color(0xFF10B981); // Green
       case TaskCategory.health:
-        return const Color(0xFFEF4444); // أحمر
+        return const Color(0xFFEF4444); // Red
       case TaskCategory.general:
-        return const Color(0xFF6B7280); // رمادي
+        return const Color(0xFF6B7280); // Gray
       case TaskCategory.shopping:
-        return const Color(0xFFF59E0B); // برتقالي
+        return const Color(0xFFF59E0B); // Amber
       case TaskCategory.entertainment:
-        return const Color(0xFFEC4899); // وردي
+        return const Color(0xFFEC4899); // Pink
     }
   }
 
+  /// Returns the category identifier string.
   String toStringValue() {
     return name;
   }

@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 // ignore_for_file: unused_local_variable, prefer_const_constructors
 
@@ -32,30 +32,29 @@ import 'utils/error_handler.dart';
 import 'widgets/error_boundary.dart';
 import 'theme/y0_design_system.dart';
 
-/// Global navigator key for navigation throughout the app
-/// Used by both MaterialApp and NotificationService
+/// Global navigator key for top-level navigation throughout the application.
+/// Used by MaterialApp, NotificationService, and quick action shortcuts.
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
-/// نقطة الدخول الرئيسية للتطبيق
-/// 
-/// تقوم بـ:
-/// 1. تهيئة Flutter bindings
-/// 2. تهيئة معالج الأخطاء
-/// 3. تهيئة خدمة الإشعارات
-/// 4. تهيئة Hive لقاعدة البيانات المحلية مع التشفير AES-256
-/// 5. تسجيل محولات Hive
-/// 6. فتح صناديق Hive المشفرة + ترحيل البيانات القديمة بأمان تام
-/// 7. تشغيل التطبيق مع ErrorBoundary
+/// Application main entry point.
+///
+/// Orchestrates the initialization lifecycle:
+/// 1. Initializes Flutter framework bindings and locale formatting.
+/// 2. Configures centralized error handling.
+/// 3. Initializes Hive local database storage engine.
+/// 4. Registers all custom Hive TypeAdapters.
+/// 5. Resolves AES-256 encryption cipher and opens encrypted boxes with safe fallback.
+/// 6. Launches root application wrapped with ProviderScope and ErrorBoundary.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('ar');
 
-  // تهيئة معالج الأخطاء أولاً
+  // Initialize centralized logging and error reporting
   ErrorHandler.initialize();
-  ErrorHandler.logInfo('Starting Y0 To-Do App v1.0.12 initialization');
+  ErrorHandler.logInfo('Starting Y0 To-Do App v1.0.13 initialization');
 
   try {
-    // ── 1. تهيئة Hive ──────────────────────────────────────────────────────
+    // 1. Initialize Hive storage engine
     try {
       ErrorHandler.logInfo('Initializing Hive...');
       await Hive.initFlutter();
@@ -67,7 +66,7 @@ Future<void> main() async {
       ErrorHandler.logSuccess('Alternative Hive initialization successful');
     }
     
-    // ── 2. تسجيل المحوّلات ─────────────────────────────────────────────────
+    // 2. Register Hive TypeAdapters
     try {
       ErrorHandler.logInfo('Checking TaskCategoryAdapter registration...');
       if (!Hive.isAdapterRegistered(2)) {
@@ -117,17 +116,17 @@ Future<void> main() async {
       rethrow;
     }
 
-    // ── 3. الحصول على مفتاح التشفير AES-256 ────────────────────────────────
+    // 3. Retrieve AES-256 encryption cipher
     ErrorHandler.logInfo('Retrieving AES-256 cipher from EncryptionService...');
     final cipher = await EncryptionService.getCipher();
     ErrorHandler.logSuccess('AES-256 cipher ready');
 
-    // ── 4. فتح الصناديق مع التشفير والترحيل الآمن ──────────────────────────
+    // 4. Open Hive boxes with encryption and safe migration fallback
     Box<Task>? tasksBox;
     Box<SearchHistory>? searchHistoryBox;
     Box<AppSettings>? settingsBox;
     
-    // ── 4a. tasksBox ────────────────────────────────────────────────────────
+    // 4a. tasksBox
     try {
       ErrorHandler.logInfo('Opening tasksBox...');
       tasksBox = await _openBoxSafely<Task>('tasksBox', cipher);
@@ -137,27 +136,26 @@ Future<void> main() async {
       rethrow;
     }
 
-    // ── 4b. searchHistoryBox ────────────────────────────────────────────────
+    // 4b. searchHistoryBox
     try {
       ErrorHandler.logInfo('Opening searchHistoryBox...');
       searchHistoryBox = await _openBoxSafely<SearchHistory>('searchHistoryBox', cipher);
       ErrorHandler.logSuccess('searchHistoryBox opened successfully');
     } catch (e, stackTrace) {
       ErrorHandler.handleError(e, stackTrace, context: 'Failed to open searchHistoryBox');
-      // Continue without search history — not critical
+      // Continue without search history — non-critical
     }
 
-    // ── 4c. settingsBox ─────────────────────────────────────────────────────
+    // 4c. settingsBox
     try {
       ErrorHandler.logInfo('Opening settingsBox...');
       settingsBox = await _openBoxSafely<AppSettings>('settingsBox', cipher);
 
-      // Migration: Check and validate settings fields
+      // Validate settings fields and apply defaults
       if (settingsBox.isNotEmpty) {
         try {
           final oldSettings = settingsBox.getAt(0);
           if (oldSettings != null) {
-            // Re-hydrate via fromMap to apply null-safe defaults for any new fields
             final migrated = AppSettings.fromMap(oldSettings.toMap());
             await settingsBox.putAt(0, migrated);
             ErrorHandler.logSuccess('settingsBox validated and up to date');
@@ -171,7 +169,7 @@ Future<void> main() async {
       rethrow;
     }
 
-    // ── 5. إشعارات ─────────────────────────────────────────────────────────
+    // 5. Check pending notification payload navigation
     try {
       final notificationService = NotificationService();
       await notificationService.checkPendingNavigation();
@@ -198,29 +196,29 @@ Future<void> main() async {
           error: e,
           stackTrace: stackTrace,
           customMessage:
-              'فشل في تهيئة التطبيق: ${e.toString()}. يرجى إعادة تشغيل التطبيق.',
+              'Failed to initialize application: ${e.toString()}. Please restart the application.',
         ),
       ),
     );
   }
 }
 
-/// فتح صندوق Hive مع حماية وترحيل آمن بنسبة 100% للبيانات القديمة
+/// Opens a Hive box safely with AES-256 encryption and non-destructive migration.
 ///
-/// الخطوات:
-/// 1. محاولة فتح الصندوق المشفر (الوضع الطبيعي بعد التحديث).
-/// 2. إذا فشل، محاولة فتح الصندوق غير المشفر (بيانات قديمة من الإصدار السابق).
-/// 3. قراءة البيانات بالكامل في الذاكرة (In-Memory Backup).
-/// 4. فقط بعد التأكد من حفظ البيانات في الذاكرة، يتم ترحيلها إلى الصندوق المشفر الجديد.
-/// 5. في حال حدوث أي خطأ، لا يتم مسح الملفات بل يتم الرجوع لفتح الصندوق غير المشفر كخيار أمان.
+/// Execution order:
+/// 1. Check if the box is already open in memory.
+/// 2. Attempt opening the box using the AES-256 cipher.
+/// 3. If encrypted open fails (legacy plain data), read records into an in-memory backup.
+/// 4. Delete old disk files only after verifying in-memory copy, then write to encrypted box.
+/// 5. If writing fails, restore safely into an unencrypted box to ensure zero data loss.
 Future<Box<T>> _openBoxSafely<T>(
     String boxName, HiveAesCipher cipher) async {
-  // إذا كان الصندوق مفتوحاً بالفعل
+  // Return early if the box is already open
   if (Hive.isBoxOpen(boxName)) {
     return Hive.box<T>(boxName);
   }
 
-  // 1. المحاولة الأولى: فتح الصندوق المشفر
+  // Attempt 1: Open existing encrypted box
   try {
     return await Hive.openBox<T>(boxName, encryptionCipher: cipher);
   } catch (encryptedError) {
@@ -228,14 +226,14 @@ Future<Box<T>> _openBoxSafely<T>(
         '$boxName: Encrypted open failed ($encryptedError). Attempting unencrypted read/migration...');
   }
 
-  // إغلاق أي جلسة معلقة
+  // Close any dangling open instances
   try {
     if (Hive.isBoxOpen(boxName)) {
       await Hive.box(boxName).close();
     }
   } catch (_) {}
 
-  // 2. المحاولة الثانية: قراءة البيانات القديمة غير المشفرة بأمان
+  // Attempt 2: Read unencrypted legacy records into memory
   Map<dynamic, dynamic>? inMemoryBackup;
   try {
     final legacyBox = await Hive.openBox<T>(boxName);
@@ -248,10 +246,9 @@ Future<Box<T>> _openBoxSafely<T>(
         '$boxName: Unencrypted open also failed ($legacyError).');
   }
 
-  // 3. الترحيل إلى الصندوق المشفر (فقط إذا تم استخراج البيانات بنجاح في الذاكرة)
+  // Attempt 3: Migrate in-memory records to new encrypted storage
   if (inMemoryBackup != null) {
     try {
-      // حذف الصندوق القديم فقط بعد حفظ البيانات في الذاكرة
       await Hive.deleteBoxFromDisk(boxName);
       final newEncryptedBox = await Hive.openBox<T>(
         boxName,
@@ -267,7 +264,6 @@ Future<Box<T>> _openBoxSafely<T>(
     } catch (migrationError) {
       ErrorHandler.logWarning(
           '$boxName: Encrypted write failed ($migrationError). Restoring unencrypted backup...');
-      // استعادة البيانات في صندوق غير مشفر لضمان عدم فقدان أي بيانات
       try {
         final fallbackBox = await Hive.openBox<T>(boxName);
         if (inMemoryBackup.isNotEmpty) {
@@ -279,23 +275,20 @@ Future<Box<T>> _openBoxSafely<T>(
     }
   }
 
-  // 4. خيار الأمان الأخير: محاولة فتح الصندوق كصندوق غير مشفر عادي بدون حذف
+  // Attempt 4: Fallback to plain box or retry encrypted
   try {
     return await Hive.openBox<T>(boxName);
   } catch (_) {
-    // محاولة أخيرة مع التشفير
     return await Hive.openBox<T>(boxName, encryptionCipher: cipher);
   }
 }
 
-/// الويدجت الرئيسية للتطبيق
-/// 
-/// تحتوي على:
-/// - إعدادات MaterialApp
-/// - ثيم فاتح وداكن
-/// - دعم الوضع التلقائي حسب نظام التشغيل
-/// - دعم التعريب والترجمة (AR/EN)
-/// - مفتاح Navigator للإشعارات
+/// Root application widget.
+///
+/// Sets up:
+/// - MaterialApp theme configuration (Light, Dark, System default).
+/// - Dynamic localization delegates and supported locales.
+/// - Named routes and navigation keys.
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
@@ -311,7 +304,6 @@ class MyApp extends ConsumerWidget {
       theme: Y0DesignSystem.lightTheme,
       darkTheme: Y0DesignSystem.darkTheme,
       themeMode: themeMode,
-      // ── i18n ──────────────────────────────────────────────────────────────
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
@@ -320,7 +312,6 @@ class MyApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      // ──────────────────────────────────────────────────────────────────────
       home: const HomeScreenNeoMorphic(),
       routes: {
         '/statistics': (context) => const StatisticsScreen(),
@@ -333,13 +324,12 @@ class MyApp extends ConsumerWidget {
       },
     );
   }
-
 }
 
-/// Widget لتهيئة التطبيق بعد ProviderScope
-/// 
-/// يقوم بتهيئة خدمة الإشعارات بعد إعداد ProviderScope
-/// لضمان توفر الـ ref للإشعارات
+/// State initialization wrapper widget.
+///
+/// Ensures Riverpod providers, NotificationService, and AppShortcutsService
+/// are fully bound to the widget tree before rendering the primary interface.
 class AppInitializer extends ConsumerStatefulWidget {
   const AppInitializer({super.key});
 
@@ -351,11 +341,6 @@ class _AppInitializerState extends ConsumerState<AppInitializer> {
   bool _notificationInitialized = false;
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_notificationInitialized) {
@@ -365,14 +350,10 @@ class _AppInitializerState extends ConsumerState<AppInitializer> {
 
   Future<void> _initializeNotificationService() async {
     try {
-      // تعيين مفتاح التنقل
       final notificationService = NotificationService();
       notificationService.setNavigatorKey(appNavigatorKey);
-      
-      // تعيين الـ ref للوصول إلى providers
       notificationService.setRef(ref);
       
-      // تهيئة خدمة الإشعارات مع timeout
       final notificationInitialized = await notificationService.initialize()
           .timeout(const Duration(seconds: 5), onTimeout: () {
             ErrorHandler.logWarning('Notification initialization timed out - continuing without notifications');
@@ -385,7 +366,6 @@ class _AppInitializerState extends ConsumerState<AppInitializer> {
         ErrorHandler.logWarning('Notification service failed to initialize - app will continue without notifications');
       }
 
-      // تهيئة خدمة اختصارات التطبيق (Quick Actions)
       try {
         AppShortcutsService().initialize(handler: (shortcutType) {
           if (shortcutType == 'action_add_task') {
@@ -423,7 +403,7 @@ class _AppInitializerState extends ConsumerState<AppInitializer> {
               children: [
                 CircularProgressIndicator(),
                 SizedBox(height: 16),
-                Text('جاري تهيئة التطبيق...'),
+                Text('Initializing application...'),
               ],
             ),
           ),

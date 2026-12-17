@@ -1,12 +1,13 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'task_category.dart';
 
+/// Task lifecycle status filtering options.
 enum TaskStatus {
   all,
   pending,
@@ -14,6 +15,7 @@ enum TaskStatus {
   archived,
 }
 
+/// Date range filtering options.
 enum DateFilter {
   all,
   today,
@@ -21,51 +23,51 @@ enum DateFilter {
   overdue,
 }
 
+/// Extension providing display names for [TaskStatus].
 extension TaskStatusExtension on TaskStatus {
   String get displayName {
     switch (this) {
       case TaskStatus.all:
-        return 'الكل';
+        return 'All';
       case TaskStatus.pending:
-        return 'معلقة';
+        return 'Pending';
       case TaskStatus.completed:
-        return 'مكتملة';
+        return 'Completed';
       case TaskStatus.archived:
-        return 'الأرشيف';
+        return 'Archive';
     }
   }
 }
 
+/// Extension providing display names for [DateFilter].
 extension DateFilterExtension on DateFilter {
   String get displayName {
     switch (this) {
       case DateFilter.all:
-        return 'الكل';
+        return 'All';
       case DateFilter.today:
-        return 'اليوم';
+        return 'Today';
       case DateFilter.thisWeek:
-        return 'هذا الأسبوع';
+        return 'This Week';
       case DateFilter.overdue:
-        return 'متأخرة';
+        return 'Overdue';
     }
   }
 }
 
-/// فلتر المهام مع دعم تعدد الاختيارات
+/// Composite filter model supporting multi-criteria task queries.
 ///
-/// القواعد:
-/// - [status]: اختيار فردي فقط (معلقة أو مكتملة — لا يجتمعان)
-/// - [priorities]: Set — يمكن اختيار أكثر من أولوية في آن واحد
-/// - [categories]: Set — يمكن اختيار أكثر من فئة في آن واحد
-/// - [dateFilters]: Set — يمكن اختيار أكثر من فلتر تاريخ (اليوم + هذا الأسبوع مثلاً)
-/// - [tags]: Set — يمكن اختيار أكثر من وسم (OR logic)
+/// Rules:
+/// - [status]: Mutually exclusive single selection (pending or completed).
+/// - [priorities]: Multi-select set with OR logic.
+/// - [categories]: Multi-select set with OR logic.
+/// - [dateFilters]: Multi-select set with OR logic.
+/// - [tags]: Multi-select set with OR logic.
 class TaskFilter {
   final TaskStatus? status;
   final Set<int> priorities;
   final Set<TaskCategory> categories;
   final Set<DateFilter> dateFilters;
-
-  /// الوسوم المختارة للفلترة (OR — أي مهمة تحمل أحد هذه الوسوم)
   final Set<String> tags;
 
   const TaskFilter({
@@ -76,7 +78,7 @@ class TaskFilter {
     this.tags = const {},
   });
 
-  /// تبديل أولوية (إضافة إن لم تكن موجودة، حذف إن كانت)
+  /// Toggles a priority filter inclusion.
   TaskFilter togglePriority(int priority) {
     final newPriorities = Set<int>.from(priorities);
     if (newPriorities.contains(priority)) {
@@ -87,7 +89,7 @@ class TaskFilter {
     return copyWith(priorities: newPriorities);
   }
 
-  /// تبديل فئة
+  /// Toggles a category filter inclusion.
   TaskFilter toggleCategory(TaskCategory category) {
     final newCategories = Set<TaskCategory>.from(categories);
     if (newCategories.contains(category)) {
@@ -98,7 +100,7 @@ class TaskFilter {
     return copyWith(categories: newCategories);
   }
 
-  /// تبديل فلتر تاريخ
+  /// Toggles a date range filter inclusion.
   TaskFilter toggleDateFilter(DateFilter dateFilter) {
     final newDateFilters = Set<DateFilter>.from(dateFilters);
     if (newDateFilters.contains(dateFilter)) {
@@ -109,7 +111,7 @@ class TaskFilter {
     return copyWith(dateFilters: newDateFilters);
   }
 
-  /// تبديل وسم (إضافة إن لم يكن موجوداً، حذف إن كان)
+  /// Toggles a tag string filter inclusion.
   TaskFilter toggleTag(String tag) {
     final newTags = Set<String>.from(tags);
     if (newTags.contains(tag)) {
@@ -120,7 +122,7 @@ class TaskFilter {
     return copyWith(tags: newTags);
   }
 
-  /// تبديل حالة المهمة (اختيار فردي — يُلغى إن نُقر مرة ثانية)
+  /// Toggles task status (clicking an active status clears it).
   TaskFilter toggleStatus(TaskStatus newStatus) {
     if (status == newStatus) {
       return copyWith(clearStatus: true);
@@ -128,6 +130,7 @@ class TaskFilter {
     return copyWith(status: newStatus);
   }
 
+  /// Creates a copy of this TaskFilter with optional updated criteria.
   TaskFilter copyWith({
     TaskStatus? status,
     Set<int>? priorities,
@@ -145,6 +148,7 @@ class TaskFilter {
     );
   }
 
+  /// Indicates whether any filter criteria are currently applied.
   bool get isActive {
     return status != null ||
         priorities.isNotEmpty ||
@@ -153,6 +157,7 @@ class TaskFilter {
         tags.isNotEmpty;
   }
 
+  /// Total count of active filter predicates.
   int get activeFiltersCount {
     int count = 0;
     if (status != null) count++;
@@ -163,6 +168,7 @@ class TaskFilter {
     return count;
   }
 
+  /// Resets all filter criteria to empty default.
   TaskFilter reset() => const TaskFilter();
 
   @override

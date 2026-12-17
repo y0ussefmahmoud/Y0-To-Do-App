@@ -1,69 +1,48 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/task.dart';
 import '../models/task_category.dart';
 import '../models/task_filter.dart';
 import '../models/sub_task.dart';
-import 'package:uuid/uuid.dart';
 import '../repositories/task_repository.dart';
 import '../providers/settings_provider.dart';
 import '../providers/ai_provider.dart';
 import '../utils/error_handler.dart';
 
-/// Provider لصندوق Hive الخاص بالمهام
-/// 
-/// يوفر الوصول إلى قاعدة البيانات المحلية للمهام
-/// يستخدم في جميع أنحاء التطبيق للوصول إلى البيانات
+/// Provider exposing the opened Task Hive Box.
 final tasksBoxProvider = Provider<Box<Task>>((ref) {
   final box = Hive.box<Task>('tasksBox');
   return box;
 });
 
-/// Provider لمستودع المهام (TaskRepository)
-/// 
-/// يوفر instance من TaskRepository مع ربطه بـ Hive box
-/// يستخدم لإجراء عمليات CRUD على المهام
+/// Provider exposing the TaskRepository backed by tasksBoxProvider.
 final taskRepositoryProvider = Provider<TaskRepository>((ref) {
   final box = ref.watch(tasksBoxProvider);
   return TaskRepository(box);
 });
 
-/// StateNotifier لإدارة حالة قائمة المهام
-/// 
-/// يدير جميع العمليات المتعلقة بالمهام مثل:
-/// - إضافة مهمة جديدة
-/// - تحديث مهمة موجودة
-/// - حذف مهمة
-/// - تبديل حالة إنجاز المهمة
-/// - إعادة ترتيب المهام (drag-and-drop)
-/// 
-/// يستخدم Repository Pattern للتفاعل مع قاعدة البيانات
-/// يدمج مع نظام الإشعارات لجدولة تذكيرات المهام
+/// StateNotifier managing the master collection of tasks.
+///
+/// Handles CRUD operations, status toggling, drag-and-drop reordering,
+/// and automated recurring occurrence scheduling.
 class TasksNotifier extends StateNotifier<List<Task>> {
-  /// Constructor يستقبل TaskRepository و Ref
-  /// 
-  /// يقوم بتهيئة الحالة الأولية بجميع المهام من قاعدة البيانات
+  /// Initializes the task notifier with all persisted records from the repository.
   TasksNotifier(this._repo, this._ref) : super(_repo.getAll());
 
-  /// مستودع المهام للتفاعل مع قاعدة البيانات
   final TaskRepository _repo;
-  
-  /// Reference للوصول إلى providers
   final Ref _ref;
 
-  /// تحديث قائمة المهام من قاعدة البيانات
-  /// 
-  /// يتم استدعاؤها بعد كل عملية تعديل لضمان تزامن الحالة
-  /// يقوم أيضاً بإعادة تعيين الـ Pagination
+  /// Refreshes task state from the repository and resets pagination.
   Future<void> refresh() async {
     try {
       state = _repo.getAll();
@@ -71,23 +50,15 @@ class TasksNotifier extends StateNotifier<List<Task>> {
       ErrorHandler.logSuccess('Tasks refreshed successfully');
     } catch (e, stackTrace) {
       ErrorHandler.handleError(e, stackTrace, context: 'TasksNotifier.refresh');
-      // لا نقوم برمي الخطأ للحفاظ على استمرار التطبيق
     }
   }
 
-  /// إضافة مهمة جديدة
+  /// Adds a new task to storage and updates state.
   ///
-  /// [task] المهمة المراد إضافتها
-  ///
-  /// يقوم بإضافة المهمة إلى قاعدة البيانات ثم تحديث الحالة.
-  /// يُعيَّن sortOrder بناءً على عدد المهام النشطة المعلقة الحالية،
-  /// مما يضمن أن المهام الأقدم إنشاءً تملك sortOrder أصغر وتظهر أعلى
-  /// (Oldest-first default ordering).
-  /// إذا كانت الإشعارات مفعلة، يتم جدولة إشعار للمهمة
+  /// Automatically sets sortOrder to place the new task after existing active pending tasks,
+  /// preserving chronological oldest-first default ordering.
   Future<void> addTask(Task task) async {
     try {
-      // تعيين sortOrder بحيث تظهر المهام الأقدم أولاً (الأقدم = sortOrder أصغر)
-      // والمهام الجديدة تضاف في نهاية القائمة (Newest = أعلى sortOrder)
       final currentTasks = _repo.getAll();
       final activePending = currentTasks.where((t) => !t.isDone && !t.isArchived).toList();
       final nextSortOrder = activePending.isEmpty
@@ -100,14 +71,16 @@ class TasksNotifier extends StateNotifier<List<Task>> {
       await _repo.add(taskWithOrder);
       state = [...state, taskWithOrder];
       
-      // جدولة إشعار للمهمة إذا كان لها تاريخ استحقاق
+      // Schedule reminder notification if due date is present
       if (task.dueDate != null) {
         final settings = _ref.read(settingsProvider);
         if (settings.notificationsEnabled) {
           final notificationService = _ref.read(notificationServiceProvider);
-          await notificationService.scheduleTaskNotification(taskWithOrder, settings.notificationMinutesBefore);
+          await notificationService.scheduleTaskNotification(
+            taskWithOrder,
+            settings.notificationMinutesBefore,
+          );
           
-          // جدولة إشعار دقيق الوقت إذا كان مفعلاً
           if (settings.exactTimeNotificationsEnabled) {
             await notificationService.scheduleExactTimeNotification(taskWithOrder);
           }
@@ -118,7 +91,6 @@ class TasksNotifier extends StateNotifier<List<Task>> {
       ErrorHandler.logSuccess('Task added successfully: ${task.title}');
     } catch (e, stackTrace) {
       ErrorHandler.handleError(e, stackTrace, context: 'TasksNotifier.add');
-      // إعادة المحاولة مع تحديث الحالة
       try {
         await refresh();
       } catch (refreshError) {
@@ -127,30 +99,21 @@ class TasksNotifier extends StateNotifier<List<Task>> {
     }
   }
 
-  /// إضافة مهمة (اسم مستعار لـ addTask للتوافق مع الشاشات القديمة)
+  /// Alias for addTask for backward compatibility.
   Future<void> add(Task task) => addTask(task);
 
-  /// تحديث مهمة موجودة
-  /// 
-  /// [task] المهمة المحدثة
-  /// 
-  /// يقوم بإلغاء الإشعار القديم وتحديث المهمة في قاعدة البيانات
-  /// إذا كانت الإشعارات مفعلة والمهمة غير مكتملة، يتم جدولة إشعار جديد
+  /// Updates an existing task and reschedules reminder notifications.
   Future<void> update(Task task) async {
     try {
-      // إلغاء الإشعار القديم
       final notificationService = _ref.read(notificationServiceProvider);
       await notificationService.cancelTaskNotification(task.id);
       
-      // تحديث المهمة
       await _repo.update(task);
       
-      // جدولة إشعار جديد إذا كانت الإشعارات مفعلة والمهمة غير مكتملة
       final settings = _ref.read(settingsProvider);
-      if (settings.notificationsEnabled && !task.isDone) {
+      if (settings.notificationsEnabled && !task.isDone && task.dueDate != null) {
         await notificationService.scheduleTaskNotification(task, settings.notificationMinutesBefore);
         
-        // جدولة إشعار دقيق الوقت إذا كان مفعلاً
         if (settings.exactTimeNotificationsEnabled) {
           await notificationService.scheduleExactTimeNotification(task);
         }
@@ -160,7 +123,6 @@ class TasksNotifier extends StateNotifier<List<Task>> {
       ErrorHandler.logSuccess('Task updated successfully: ${task.title}');
     } catch (e, stackTrace) {
       ErrorHandler.handleError(e, stackTrace, context: 'TasksNotifier.update');
-      // إعادة المحاولة مع تحديث الحالة
       try {
         await refresh();
       } catch (refreshError) {
@@ -169,24 +131,17 @@ class TasksNotifier extends StateNotifier<List<Task>> {
     }
   }
 
-  /// حذف مهمة
-  /// 
-  /// [id] معرف المهمة المراد حذفها
-  /// 
-  /// يقوم بإلغاء الإشعار وحذف المهمة من قاعدة البيانات ثم تحديث الحالة
+  /// Deletes a task by [id] and cancels pending notifications.
   Future<void> delete(String id) async {
     try {
-      // إلغاء الإشعار
       final notificationService = _ref.read(notificationServiceProvider);
       await notificationService.cancelTaskNotification(id);
       
-      // حذف المهمة
       await _repo.delete(id);
       await refresh();
       ErrorHandler.logSuccess('Task deleted successfully: $id');
     } catch (e, stackTrace) {
       ErrorHandler.handleError(e, stackTrace, context: 'TasksNotifier.delete');
-      // إعادة المحاولة مع تحديث الحالة
       try {
         await refresh();
       } catch (refreshError) {
@@ -195,15 +150,12 @@ class TasksNotifier extends StateNotifier<List<Task>> {
     }
   }
 
-  /// تبديل حالة إنجاز المهمة
-  /// 
-  /// [id] معرف المهمة المراد تبديل حالتها
-  /// 
-  /// يحول المهمة من مكتملة إلى غير مكتملة أو العكس
-  /// يقوم بإلغاء أو جدولة الإشعارات حسب الحالة الجديدة
+  /// Toggles completion status for task [id].
+  ///
+  /// Cancels or reschedules notifications accordingly and spawns the next occurrence
+  /// if the task has an active recurrence rule.
   Future<void> toggleDone(String id) async {
     try {
-      // الحصول على المهمة الحالية
       final tasks = _repo.getAll();
       final task = tasks.firstWhere((t) => t.id == id);
       
@@ -211,28 +163,24 @@ class TasksNotifier extends StateNotifier<List<Task>> {
       
       final wasDone = task.isDone;
       if (wasDone) {
-        // إذا كانت المهمة مكتملة وستصبح غير مكتملة، جدولة إشعار جديد
         final settings = _ref.read(settingsProvider);
-        if (settings.notificationsEnabled) {
+        if (settings.notificationsEnabled && task.dueDate != null) {
           await notificationService.scheduleTaskNotification(task, settings.notificationMinutesBefore);
           
-          // جدولة إشعار دقيق الوقت إذا كان مفعلاً
           if (settings.exactTimeNotificationsEnabled) {
             await notificationService.scheduleExactTimeNotification(task);
           }
         }
       } else {
-        // إذا كانت المهمة غير مكتملة وستصبح مكتملة، إلغاء الإشعار
         await notificationService.cancelTaskNotification(id);
       }
       
       await _repo.toggleDone(id);
 
-      // ── التكرار الذكي: إذا اكتملت مهمة متكررة، يتم إنشاء التكرار التالي تلقائياً ──
+      // Automated recurring occurrence generation upon completion
       if (!wasDone && task.isRecurring && task.dueDate != null) {
         final nextDueDate = task.recurrenceRule!.calculateNextDueDate(task.dueDate!);
         if (nextDueDate != null) {
-          // إعادة تعيين المهام الفرعية للتكرار الجديد
           final freshSubtasks = task.subtasks.map((s) => s.copyWith(isDone: false)).toList();
           final nextOccurrence = Task(
             id: const Uuid().v4(),
@@ -263,7 +211,7 @@ class TasksNotifier extends StateNotifier<List<Task>> {
     }
   }
 
-  /// تبديل حالة إنجاز مهمة فرعية (Sub-task)
+  /// Toggles checklist completion status for a subtask within a parent task.
   Future<void> toggleSubTask(String taskId, String subTaskId) async {
     try {
       final task = state.firstWhere((t) => t.id == taskId);
@@ -282,7 +230,7 @@ class TasksNotifier extends StateNotifier<List<Task>> {
     }
   }
 
-  /// إضافة مهمة فرعية جديدة (Sub-task)
+  /// Appends a new checklist subtask to a parent task.
   Future<void> addSubTask(String taskId, String title) async {
     try {
       final trimmed = title.trim();
@@ -305,7 +253,7 @@ class TasksNotifier extends StateNotifier<List<Task>> {
     }
   }
 
-  /// حذف مهمة فرعية (Sub-task)
+  /// Deletes a subtask item from a parent task.
   Future<void> deleteSubTask(String taskId, String subTaskId) async {
     try {
       final task = state.firstWhere((t) => t.id == taskId);
@@ -318,17 +266,12 @@ class TasksNotifier extends StateNotifier<List<Task>> {
     }
   }
 
-  /// إعادة ترتيب المهام (Drag-and-Drop)
+  /// Reorders tasks via manual drag-and-drop gesture.
   ///
-  /// [oldIndex] الفهرس القديم للمهمة في القائمة النشطة المعلقة
-  /// [newIndex] الفهرس الجديد للمهمة في القائمة النشطة المعلقة
-  ///
-  /// يحدّث sortOrder لجميع المهام المتأثرة ويكتب التغييرات إلى Hive.
-  /// يفلتر فقط المهام النشطة غير المكتملة وغير المؤرشفة
-  /// بنفس معيار activePendingTasksProvider لضمان توافق الفهارس.
+  /// Reassigns sortOrder sequentially to active pending tasks, updates UI optimistically,
+  /// and persists changes to Hive.
   Future<void> reorderTasks(int oldIndex, int newIndex) async {
     try {
-      // الحصول على المهام النشطة المعلقة المرتبة — نفس ما تعرضه الواجهة
       final activePending = state
           .where((t) => !t.isDone && !t.isArchived)
           .toList()
@@ -345,26 +288,19 @@ class TasksNotifier extends StateNotifier<List<Task>> {
         return;
       }
 
-      // SliverReorderableList يمرر newIndex بعد الإزالة — تصحيح المؤشر
       final adjustedNewIndex = newIndex > oldIndex ? newIndex - 1 : newIndex;
-
-      // إعادة الترتيب في القائمة
       final reordered = List<Task>.from(activePending);
       final moved = reordered.removeAt(oldIndex);
       reordered.insert(adjustedNewIndex, moved);
 
-      // تعيين sortOrder جديد بناءً على الترتيب الجديد
-      // الأعلى في القائمة (فهرس 0) = sortOrder أصغر (oldest first)
       final updatedPending = <Task>[];
       for (int i = 0; i < reordered.length; i++) {
         updatedPending.add(reordered[i].copyWith(sortOrder: i));
       }
 
-      // تحديث الحالة فوراً (optimistic update) مع الحفاظ على المهام الأخرى
       final others = state.where((t) => t.isDone || t.isArchived).toList();
       state = [...updatedPending, ...others];
 
-      // كتابة التغييرات إلى Hive بصورة غير متزامنة (batch write)
       for (final task in updatedPending) {
         await _repo.update(task);
       }
@@ -372,20 +308,14 @@ class TasksNotifier extends StateNotifier<List<Task>> {
       ErrorHandler.logSuccess('Tasks reordered successfully');
     } catch (e, stackTrace) {
       ErrorHandler.handleError(e, stackTrace, context: 'TasksNotifier.reorderTasks');
-      // إعادة الحالة من قاعدة البيانات عند حدوث خطأ
       await refresh();
     }
   }
 
-  /// فلترة المهام حسب المعايير المحددة
-  /// 
-  /// [filter] معايير الفلترة
-  /// 
-  /// يرجع قائمة المهام التي تطابق جميع شروط الفلترة
+  /// Evaluates tasks matching composite [filter] criteria.
   List<Task> getFilteredTasks(TaskFilter filter) {
     List<Task> tasks = _repo.getAll();
 
-    // فلترة حسب الحالة (اختيار فردي)
     if (filter.status != null) {
       switch (filter.status!) {
         case TaskStatus.pending:
@@ -402,17 +332,14 @@ class TasksNotifier extends StateNotifier<List<Task>> {
       }
     }
 
-    // فلترة حسب الأولوية (multi-select — OR بين المختارات)
     if (filter.priorities.isNotEmpty) {
       tasks = tasks.where((task) => filter.priorities.contains(task.priority)).toList();
     }
 
-    // فلترة حسب التصنيف (multi-select — OR بين المختارات)
     if (filter.categories.isNotEmpty) {
       tasks = tasks.where((task) => filter.categories.contains(task.safeCategory)).toList();
     }
 
-    // فلترة حسب التاريخ (multi-select — OR بين المختارات)
     if (filter.dateFilters.isNotEmpty) {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
@@ -448,13 +375,9 @@ class TasksNotifier extends StateNotifier<List<Task>> {
       }).toList();
     }
 
-    // ترتيب المهام المفلترة:
-    // عند تفعيل فلتر "اليوم" أو "هذا الأسبوع"، يتم ترتيب المهام زمنياً حسب الوقت (الساعة والدقيقة).
-    // المهام ذات الوقت المحدد تأتي أولاً مرتبة زمنياً، تليها المهام بدون وقت محدد مرتبة بالأولوية.
     final hasTodayOrWeekFilter = filter.dateFilters.contains(DateFilter.today) ||
         filter.dateFilters.contains(DateFilter.thisWeek);
 
-    // فلترة حسب الوسوم (multi-select — OR بين الوسوم المختارة)
     if (filter.tags.isNotEmpty) {
       tasks = tasks.where((task) {
         return task.tags.any((tag) => filter.tags.contains(tag));
@@ -463,26 +386,23 @@ class TasksNotifier extends StateNotifier<List<Task>> {
 
     tasks.sort((a, b) {
       if (hasTodayOrWeekFilter) {
-        // إذا كان كلاهما له تاريخ
         if (a.dueDate != null && b.dueDate != null) {
           final dateA = DateTime(a.dueDate!.year, a.dueDate!.month, a.dueDate!.day);
           final dateB = DateTime(b.dueDate!.year, b.dueDate!.month, b.dueDate!.day);
           final dateCmp = dateA.compareTo(dateB);
           if (dateCmp != 0) return dateCmp;
 
-          // نفس اليوم: التحقق من وجود وقت محدد
           if (a.hasTime && b.hasTime) {
             final timeCmp = a.dueDate!.compareTo(b.dueDate!);
             if (timeCmp != 0) return timeCmp;
           } else if (a.hasTime && !b.hasTime) {
-            return -1; // ذات الوقت تأتي أولاً
+            return -1;
           } else if (!a.hasTime && b.hasTime) {
             return 1;
           }
         }
       }
 
-      // الترتيب الافتراضي
       final orderCmp = a.sortOrder.compareTo(b.sortOrder);
       if (orderCmp != 0) return orderCmp;
       return b.priority.compareTo(a.priority);
@@ -491,10 +411,7 @@ class TasksNotifier extends StateNotifier<List<Task>> {
     return tasks;
   }
 
-  /// إعادة جدولة جميع الإشعارات
-  /// 
-  /// يقوم بإلغاء جميع الإشعارات الحالية وجدولة إشعارات جديدة
-  /// لجميع المهام غير المكتملة التي لها موعد استحقاق
+  /// Cancels all active reminders and reschedules notifications for incomplete tasks with due dates.
   Future<void> rescheduleAllNotifications() async {
     final notificationService = _ref.read(notificationServiceProvider);
     final settings = _ref.read(settingsProvider);
@@ -504,96 +421,69 @@ class TasksNotifier extends StateNotifier<List<Task>> {
     }
     
     try {
-      // إلغاء جميع الإشعارات الحالية
       await notificationService.cancelAllNotifications();
       
-      // المرور على جميع المهام غير المكتملة
       final allTasks = _repo.getAll();
       final incompleteTasks = allTasks.where((task) => !task.isDone);
       
       for (final task in incompleteTasks) {
         if (task.dueDate != null) {
-          await notificationService.scheduleTaskNotification(task, settings.notificationMinutesBefore);
+          await notificationService.scheduleTaskNotification(
+            task,
+            settings.notificationMinutesBefore,
+          );
           
-          // جدولة إشعار دقيق الوقت إذا كان مفعلاً
           if (settings.exactTimeNotificationsEnabled) {
             await notificationService.scheduleExactTimeNotification(task);
           }
         }
       }
       
-      debugPrint('تمت إعادة جدولة جميع الإشعارات بنجاح');
+      debugPrint('All notifications successfully rescheduled');
     } catch (e) {
-      debugPrint('خطأ في إعادة جدولة الإشعارات: $e');
+      debugPrint('Error rescheduling notifications: $e');
     }
   }
 
-  /// تحميل الصفحة التالية من المهام
-  /// 
-  /// يزيد رقم الصفحة الحالي ويظهر مؤشر التحميل مؤقتاً
+  /// Increments pagination page index.
   Future<void> loadNextPage() async {
     final currentPage = _ref.read(currentPageProvider);
     final hasMore = _ref.read(hasMorePagesProvider);
     
     if (!hasMore) return;
     
-    // إظهار مؤشر التحميل
     _ref.read(isLoadingProvider.notifier).state = true;
-    
-    // محاكاة تأخير التحميل (يمكن إزالته في الإصدار النهائي)
     await Future.delayed(const Duration(milliseconds: 300));
-    
-    // زيادة رقم الصفحة
     _ref.read(currentPageProvider.notifier).state = currentPage + 1;
-    
-    // إخفاء مؤشر التحميل
     _ref.read(isLoadingProvider.notifier).state = false;
   }
 
-  /// إعادة تعيين الـ Pagination إلى الصفحة الأولى
-  /// 
-  /// يستخدم عند تغيير الفلاتر أو البحث
+  /// Resets pagination back to the initial page.
   void resetPagination() {
     _ref.read(currentPageProvider.notifier).state = 1;
     _ref.read(isLoadingProvider.notifier).state = false;
   }
 }
 
-/// Provider الرئيسي لقائمة المهام
-/// 
-/// يوفر الوصول إلى TasksNotifier وحالة المهام في جميع أنحاء التطبيق
-/// 
-/// مثال على الاستخدام:
-/// ```dart
-/// // في Widget
-/// final tasks = ref.watch(tasksProvider);
-/// final tasksNotifier = ref.read(tasksProvider.notifier);
-/// 
-/// // إضافة مهمة
-/// await tasksNotifier.add(newTask);
-/// ```
+/// Master tasks StateNotifierProvider.
 final tasksProvider = StateNotifierProvider<TasksNotifier, List<Task>>((ref) {
   final repo = ref.watch(taskRepositoryProvider);
   return TasksNotifier(repo, ref);
 });
 
-/// Provider للمهام النشطة المعلقة (غير مكتملة وغير مؤرشفة)
+/// Provider resolving active, non-archived pending tasks (!isDone && !isArchived).
 ///
-/// يُظهر فقط المهام غير المكتملة وغير المؤرشفة (!isDone && !isArchived)
-/// مرتبة حسب sortOrder تصاعدياً (الأقدم إنشاءً أولاً) كترتيب افتراضي.
-/// المهام ذات نفس sortOrder تُرتَّب ثانياً حسب الوقت المحدد (إن وُجد) ثم الأولوية.
-/// يمكن للمستخدم إعادة ترتيب المهام يدوياً عبر السحب والإفلات مما يُحدّث sortOrder.
+/// Sorted primarily by sortOrder ascending (chronological oldest-first default).
+/// Sub-sorted by scheduled time and priority, falling back to task ID for absolute UI stability.
 final activePendingTasksProvider = Provider<List<Task>>((ref) {
   final tasks = ref.watch(tasksProvider);
   return tasks
       .where((t) => !t.isDone && !t.isArchived)
       .toList()
     ..sort((a, b) {
-      // الترتيب الأساسي: sortOrder تصاعدي (الأقدم إنشاءً = sortOrder أصغر = يظهر أولاً)
       final orderCmp = a.sortOrder.compareTo(b.sortOrder);
       if (orderCmp != 0) return orderCmp;
 
-      // الترتيب الزمني: إذا كان للمهمتين نفس يوم الاستحقاق وكان لأحدهما أو كلاهما وقت محدد
       if (a.dueDate != null && b.dueDate != null) {
         final sameDay = a.dueDate!.year == b.dueDate!.year &&
             a.dueDate!.month == b.dueDate!.month &&
@@ -610,27 +500,20 @@ final activePendingTasksProvider = Provider<List<Task>>((ref) {
         }
       }
 
-      // الترتيب الثانوي: الأولوية تنازلي (الأعلى أولاً)
       final priorityCmp = b.priority.compareTo(a.priority);
       if (priorityCmp != 0) return priorityCmp;
 
-      // الترتيب الاحتياطي الثابت: حسب معرف المهمة (Fallback) لضمان استقرار الترتيب الافتراضي
       return a.id.compareTo(b.id);
     });
 });
 
-/// Provider للمهام المؤرشفة
-/// 
-/// يُظهر المهام المكتملة والمهام التي تجاوزت 30 يوماً من تاريخ استحقاقها
-/// مرتبة حسب تاريخ الاستحقاق (الأحدث أولاً)
+/// Provider resolving archived tasks (completed or overdue past 30 days).
 final archivedTasksProvider = Provider<List<Task>>((ref) {
   final tasks = ref.watch(tasksProvider);
   final archived = tasks.where((t) => t.isArchived).toList();
   archived.sort((a, b) {
-    // المهام المكتملة قبل المؤرشفة بالتاريخ
     if (a.isDone && !b.isDone) return -1;
     if (!a.isDone && b.isDone) return 1;
-    // ثم حسب تاريخ الاستحقاق (الأحدث أولاً)
     if (a.dueDate != null && b.dueDate != null) {
       return b.dueDate!.compareTo(a.dueDate!);
     }
@@ -639,22 +522,16 @@ final archivedTasksProvider = Provider<List<Task>>((ref) {
   return archived;
 });
 
-/// Provider لفلترة المهام
-/// 
-/// يحتفظ بحالة الفلترة الحالية
+/// Provider storing the active task query filter criteria.
 final taskFilterProvider = StateProvider<TaskFilter>((ref) {
   return const TaskFilter();
 });
 
-/// Provider للمهام المفلترة
-/// 
-/// يجمع بين قائمة المهام الأصلية والفلاتر المطبقة.
-/// عند عدم وجود فلتر نشط، يُعرض فقط المهام النشطة غير المؤرشفة.
+/// Provider resolving tasks matching the active filter, or falling back to activePendingTasksProvider.
 final filteredTasksProvider = Provider<List<Task>>((ref) {
   final filter = ref.watch(taskFilterProvider);
   
   if (!filter.isActive) {
-    // الوضع الافتراضي: عرض المهام النشطة فقط مرتبةً حسب sortOrder
     return ref.watch(activePendingTasksProvider);
   }
   
@@ -662,33 +539,25 @@ final filteredTasksProvider = Provider<List<Task>>((ref) {
   return tasksNotifier.getFilteredTasks(filter);
 });
 
-/// Provider لرقم الصفحة الحالية في Pagination
-/// 
-/// يدير رقم الصفحة الحالية لعرض المهام
+/// Current page index for task list pagination.
 final currentPageProvider = StateProvider<int>((ref) {
   return 1;
 });
 
-/// Provider لعدد العناصر في كل صفحة
-/// 
-/// يحدد عدد المهام التي تعرض في كل صفحة (افتراضي: 20)
+/// Items per page count for pagination (default: 20).
 final itemsPerPageProvider = StateProvider<int>((ref) {
   return 20;
 });
 
-/// Provider للمهام المفلترة مع Pagination
-/// 
-/// يجمع بين الفلترة وال Pagination لتحسين الأداء
+/// Provider delivering paginated slice of filtered tasks for high-performance rendering.
 final paginatedTasksProvider = Provider<List<Task>>((ref) {
   final filteredTasks = ref.watch(filteredTasksProvider);
   final currentPage = ref.watch(currentPageProvider);
   final itemsPerPage = ref.watch(itemsPerPageProvider);
   
-  // حساب startIndex و endIndex للصفحة الحالية
   final startIndex = (currentPage - 1) * itemsPerPage;
   final endIndex = (startIndex + itemsPerPage).clamp(0, filteredTasks.length);
   
-  // إرجاع المهام للصفحة الحالية فقط
   if (startIndex >= filteredTasks.length) {
     return [];
   }
@@ -696,9 +565,7 @@ final paginatedTasksProvider = Provider<List<Task>>((ref) {
   return filteredTasks.sublist(startIndex, endIndex);
 });
 
-/// Provider لمعرفة ما إذا يوجد المزيد من الصفحات
-/// 
-/// يستخدم لإظهار/إخفاء زر "تحميل المزيد"
+/// Provider indicating whether additional pagination pages exist.
 final hasMorePagesProvider = Provider<bool>((ref) {
   final filteredTasks = ref.watch(filteredTasksProvider);
   final currentPage = ref.watch(currentPageProvider);
@@ -710,14 +577,12 @@ final hasMorePagesProvider = Provider<bool>((ref) {
   return currentPage < totalPages;
 });
 
-/// Provider لحالة التحميل
-/// 
-/// يستخدم لإظهار مؤشر التحميل عند تحميل صفحة جديدة
+/// Provider indicating active page loading state.
 final isLoadingProvider = StateProvider<bool>((ref) {
   return false;
 });
 
-/// نموذج يحتوي على إحصائيات عدديّة للمهام لتقليل عمليات التصفية المتكررة
+/// Aggregated numeric metrics and counts across task collections.
 class TaskCounts {
   final int completed;
   final int pending;
@@ -758,23 +623,14 @@ class TaskCounts {
   });
 }
 
-/// Provider لحساب أعداد المهام وتخزينها مؤقتاً (Memoized)
-/// 
-/// الإحصائيات الدقيقة:
-/// - completed: فقط المهام ذات isDone == true
-/// - pending: المهام النشطة !isDone && !isArchived
-/// - archived: جميع المهام المؤرشفة (مكتملة + تجاوزت 30 يوم)
-/// - todayTotal: إجمالي المهام المجدولة لليوم (مكتملة + معلقة)
-/// - todayCompleted: المهام المجدولة لليوم وتم إنجازها
-/// - todayPending: المهام المجدولة لليوم وقيد التنفيذ
-/// - todayProgress: نسبة إنجاز اليوم (0.0 إلى 1.0)
+/// Memoized provider computing real-time task statistics.
 final taskCountsProvider = Provider<TaskCounts>((ref) {
   final tasks = ref.watch(tasksProvider);
   
-  int completed = 0;    // isDone == true فقط
-  int pending = 0;      // !isDone && !isArchived (نشط)
-  int archived = 0;     // isArchived (مكتمل أو تجاوز 30 يوم)
-  int archivedOlderThanMonth = 0; // مؤرشف بسبب التاريخ (ليس بالإنجاز)
+  int completed = 0;
+  int pending = 0;
+  int archived = 0;
+  int archivedOlderThanMonth = 0;
   int activePending = 0;
   int today = 0;
   int todayTotal = 0;
@@ -797,25 +653,19 @@ final taskCountsProvider = Provider<TaskCounts>((ref) {
   final weekEnd = weekStart.add(const Duration(days: 6));
   
   for (final task in tasks) {
-    // --- تصنيف المهمة: مكتملة / نشطة / مؤرشفة بالتاريخ ---
     if (task.isDone) {
-      // مكتملة — تُحسب كمكتملة وكمؤرشفة
       completed++;
       archived++;
     } else {
-      // غير مكتملة — تحقق من التأريخ التلقائي
       if (task.isArchived) {
-        // مؤرشفة بسبب التاريخ (ليس بالإنجاز)
         archived++;
         archivedOlderThanMonth++;
       } else {
-        // نشطة قيد التنفيذ
         pending++;
         activePending++;
       }
     }
 
-    // --- حساب إحصائيات مهام اليوم (Today's Tasks) بدقة ---
     if (task.dueDate != null) {
       final taskDate = DateTime(task.dueDate!.year, task.dueDate!.month, task.dueDate!.day);
       if (taskDate.isAtSameMomentAs(todayDate)) {
@@ -828,7 +678,6 @@ final taskCountsProvider = Provider<TaskCounts>((ref) {
       }
     }
     
-    // --- إحصائيات الفلترة التاريخية (للمهام النشطة) ---
     if (task.dueDate != null && !task.isArchived) {
       final taskDate = DateTime(task.dueDate!.year, task.dueDate!.month, task.dueDate!.day);
       if (taskDate.isAtSameMomentAs(todayDate)) {
@@ -842,7 +691,6 @@ final taskCountsProvider = Provider<TaskCounts>((ref) {
       }
     }
     
-    // --- إحصائيات الأولوية ---
     switch (task.priority) {
       case 2:
         priorityHigh++;
@@ -854,9 +702,8 @@ final taskCountsProvider = Provider<TaskCounts>((ref) {
       default:
         priorityLow++;
         break;
-      }
+    }
     
-    // --- إحصائيات التصنيف ---
     final cat = task.safeCategory;
     categoryCounts[cat] = (categoryCounts[cat] ?? 0) + 1;
   }
@@ -885,10 +732,7 @@ final taskCountsProvider = Provider<TaskCounts>((ref) {
   );
 });
 
-/// Provider لجميع الوسوم المستخدمة في المهام (مجمّعة وفريدة ومرتبة)
-///
-/// يستخلص جميع الوسوم الفريدة من كل المهام ويرتبها أبجدياً.
-/// يستخدمه QuickFilters لعرض شرائح الوسوم الديناميكية.
+/// Provider extracting all distinct sorted tag strings used across all tasks.
 final allTagsProvider = Provider<List<String>>((ref) {
   final tasks = ref.watch(tasksProvider);
   final tagSet = <String>{};

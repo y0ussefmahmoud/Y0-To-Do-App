@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:hive/hive.dart';
 import 'task_category.dart';
@@ -12,64 +12,64 @@ import 'sub_task.dart';
 
 part 'task.g.dart';
 
-/// Sentinel class: يميّز بين "لا قيمة محددة" و null الصريحة في copyWith
+/// Sentinel class used to differentiate between an omitted argument and an explicit null in copyWith.
 class _Unset {
   const _Unset();
 }
 
 const _unset = _Unset();
 
-/// نموذج المهمة (Task Model)
-/// 
-/// يمثل مهمة واحدة في التطبيق مع جميع خصائصها وتفرعاتها
-/// يستخدم Hive للتخزين المحلي المشفر
+/// Core Task model entity.
+///
+/// Encapsulates all data and behaviors of an individual task item.
+/// Stored locally in encrypted Hive box storage.
 @HiveType(typeId: 1)
 class Task {
-  /// معرف فريد للمهمة (UUID)
+  /// Unique identifier (UUID v4).
   @HiveField(0)
   final String id;
 
-  /// عنوان المهمة (مطلوب)
+  /// Required task title description.
   @HiveField(1)
   String title;
 
-  /// ملاحظات إضافية عن المهمة (اختياري)
+  /// Optional extended notes or details.
   @HiveField(2)
   String? note;
 
-  /// تاريخ استحقاق المهمة (اختياري)
+  /// Optional scheduled due date and time.
   @HiveField(3)
   DateTime? dueDate;
 
-  /// أولوية المهمة (0: منخفضة، 1: متوسطة، 2: عالية)
+  /// Task priority level (0: Low, 1: Medium, 2: High).
   @HiveField(4)
   int priority;
 
-  /// حالة إنجاز المهمة (true: مكتملة، false: قيد التنفيذ)
+  /// Completion status flag (true if completed, false if pending).
   @HiveField(5)
   bool isDone;
 
-  /// تصنيف المهمة
+  /// Associated task category.
   @HiveField(6)
   TaskCategory? category;
 
-  /// ترتيب المهمة في القائمة (للسحب والإفلات)
+  /// Sequential sorting index for drag-and-drop manual ordering and chronological view.
   @HiveField(7)
   int sortOrder;
 
-  /// قاعدة تكرار المهمة (اختياري)
+  /// Optional recurring schedule rule configuration.
   @HiveField(8)
   RecurrenceRule? recurrenceRule;
 
-  /// المهام الفرعية / قائمة التحقق (Checklist)
+  /// Checklist of sub-tasks associated with this task.
   @HiveField(9)
   List<SubTask> subtasks;
 
-  /// الوسوم والكلمات الدلالية المخصصة
+  /// Custom tag strings for dynamic grouping and filtering.
   @HiveField(10)
   List<String> tags;
 
-  /// وقت إكمال المهمة الفعلي
+  /// Timestamp indicating when the task was marked as completed.
   @HiveField(13)
   DateTime? completedAt;
 
@@ -88,29 +88,28 @@ class Task {
     this.completedAt,
   });
 
-  /// Getter للحصول على التصنيف مع قيمة افتراضية آمنة
+  /// Safe category accessor with fallback to default general category.
   TaskCategory get safeCategory => category ?? TaskCategory.general;
 
-  /// هل المهمة متكررة دورياً؟
+  /// Indicates whether this task has a recurrence rule attached.
   bool get isRecurring => recurrenceRule != null;
 
-  /// عدد المهام الفرعية المكتملة
+  /// Count of completed subtasks.
   int get completedSubtasksCount => subtasks.where((s) => s.isDone).length;
 
-  /// نسبة إنجاز المهام الفرعية (0.0 إلى 1.0)
+  /// Subtask completion progress ratio from 0.0 to 1.0.
   double get subtasksProgress =>
       subtasks.isEmpty ? 0.0 : completedSubtasksCount / subtasks.length;
 
-  /// هل للمهمة وقت محدد (ساعات ودقائق) بالإضافة للتاريخ؟
+  /// Indicates whether the due date has a specific time (hour or minute) set.
   bool get hasTime {
     if (dueDate == null) return false;
     return dueDate!.hour != 0 || dueDate!.minute != 0;
   }
 
-  /// التحقق مما إذا كانت المهمة ينطبق عليها شرط الأرشيف
-  /// المهمة تعتبر مؤرشفة إذا كانت:
-  /// 1. مكتملة (isDone == true)
-  /// 2. أو متأخرة بأكثر من 30 يوماً عن تاريخ استحقاقها (inDays > 30)
+  /// Determines if the task meets archive criteria:
+  /// 1. Task is completed (isDone == true).
+  /// 2. Or task is overdue by more than 30 days past its due date.
   bool get isArchived {
     if (isDone) return true;
     if (dueDate != null) {
@@ -119,7 +118,7 @@ class Task {
     return false;
   }
 
-  /// إنشاء نسخة جديدة من المهمة مع تعديل بعض الخصائص
+  /// Creates a copy of this Task with optional updated fields.
   Task copyWith({
     String? id,
     String? title,
@@ -152,7 +151,7 @@ class Task {
     );
   }
 
-  /// Convert Task to JSON for backup
+  /// Serializes this Task into a JSON map for backups and exports.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -170,7 +169,7 @@ class Task {
     };
   }
 
-  /// Create Task from JSON for restore
+  /// Deserializes a Task from a JSON map during data restore.
   factory Task.fromJson(Map<String, dynamic> json) {
     return Task(
       id: json['id'] as String,

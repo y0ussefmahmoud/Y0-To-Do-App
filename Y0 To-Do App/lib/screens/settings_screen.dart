@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 // ignore_for_file: use_build_context_synchronously, duplicate_ignore
 
@@ -26,6 +26,15 @@ import '../widgets/settings/notification_time_selector.dart';
 import '../widgets/settings/name_edit_dialog.dart';
 import '../widgets/app_logo.dart';
 
+/// Application configuration and preferences management screen.
+/// 
+/// Allows users to customize:
+/// - Visual themes (light, dark, system).
+/// - Locale and language preferences.
+/// - Notification frequency and lead times.
+/// - Voice feedback and speech parameters.
+/// - Biometric and pin security settings.
+/// - Encrypted data backup and restore.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -268,7 +277,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 
                 const SizedBox(height: 16),
                 
-                // Security Section — App Lock
+                // Security Section - App Lock
                 Card(
                   child: Column(
                     children: [
@@ -305,6 +314,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 
                 const SizedBox(height: 16),
                 
+                // About Section
                 Card(
                   child: Column(
                     children: [
@@ -456,7 +466,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showAboutDialog(
       context: context,
       applicationName: context.l10n.appTitle,
-      applicationVersion: packageInfo.version.isEmpty ? '1.0.12' : packageInfo.version,
+      applicationVersion: packageInfo.version.isEmpty ? '1.0.13' : packageInfo.version,
       applicationIcon: const AppLogo(size: 48, showShadow: true),
       children: [
         Text(context.l10n.aboutAppDescription),

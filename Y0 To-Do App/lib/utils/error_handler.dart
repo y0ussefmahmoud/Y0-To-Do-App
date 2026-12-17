@@ -1,33 +1,29 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 
-/// معالج الأخطاء الشامل للتطبيق
+/// Centralized error handling and logging system.
 /// 
-/// يوفر نظاماً متكاملاً للتعامل مع الأخطاء وتسجيلها
-/// يدعم:
-/// - تسجيل الأخطاء مع timestamp
-/// - تصنيف الأخطاء (Error, Warning, Info)
-/// - ألوان مختلفة لأنواع الأخطاء في console
-/// - معالجة الأخطاء العامة في Flutter
-/// - تسجيل stack traces كاملة
+/// Key features:
+/// - Timestamped log events with categorized severities (Error, Warning, Info, Debug, Success).
+/// - ANSI colored console output for improved debugging clarity.
+/// - Uncaught Flutter and platform framework error interception.
+/// - Full stack trace capture for critical failures.
 class ErrorHandler {
   static bool _isInitialized = false;
 
-  /// تهيئة معالج الأخطاء
+  /// Initializes framework-level error handlers.
   /// 
-  /// يجب استدعاؤها في main() قبل runApp()
-  /// يقوم بإعداد handlers للأخطاء العامة
+  /// Should be called during early app startup in main().
   static void initialize() {
     if (_isInitialized) return;
 
-    // معالجة أخطاء Flutter
     FlutterError.onError = (FlutterErrorDetails details) {
       logError(
         'Flutter Error: ${details.exception}',
@@ -36,77 +32,53 @@ class ErrorHandler {
       );
     };
 
-    // معالجة أخطاء النظام الأساسي
     PlatformDispatcher.instance.onError = (error, stack) {
       logError(
         'Platform Error: ${error.toString()}',
         error: error,
         stackTrace: stack,
       );
-      return true; // منع انتشار الخطأ
+      return true;
     };
 
     _isInitialized = true;
     logInfo('ErrorHandler initialized successfully');
   }
 
-  /// معالجة الخطأ الرئيسي
-  /// 
-  /// [error] الخطأ الذي حدث
-  /// [stackTrace] stack trace للخطأ (اختياري)
-  /// [context] سياق إضافي للخطأ (اختياري)
+  /// Processes and logs an unexpected [error] with optional [stackTrace] and contextual label.
   static void handleError(Object error, StackTrace? stackTrace, {String? context}) {
     final message = context != null ? '$context: $error' : error.toString();
     logError(message, error: error, stackTrace: stackTrace);
   }
 
-  /// تسجيل خطأ
-  /// 
-  /// [message] رسالة الخطأ
-  /// [error] الخطأ (اختياري)
-  /// [stackTrace] stack trace (اختياري)
+  /// Logs an error-level event.
   static void logError(String message, {Object? error, StackTrace? stackTrace}) {
     _log('ERROR', message, '\x1B[31m', error: error, stackTrace: stackTrace);
   }
 
-  /// تسجيل تحذير
-  /// 
-  /// [message] رسالة التحذير
-  /// [error] الخطأ (اختياري)
+  /// Logs a warning-level event.
   static void logWarning(String message, {Object? error}) {
     _log('WARNING', message, '\x1B[33m', error: error);
   }
 
-  /// تسجيل معلومة
-  /// 
-  /// [message] رسالة المعلومة
+  /// Logs an informational event.
   static void logInfo(String message) {
     _log('INFO', message, '\x1B[36m');
   }
 
-  /// تسجيل رسالة تصحيح
-  /// 
-  /// [message] رسالة التصحيح
+  /// Logs a debug-level event (debug build only).
   static void logDebug(String message) {
     if (kDebugMode) {
       _log('DEBUG', message, '\x1B[35m');
     }
   }
 
-  /// تسجيل بنجاح
-  /// 
-  /// [message] رسالة النجاح
+  /// Logs an operation success confirmation.
   static void logSuccess(String message) {
     _log('SUCCESS', message, '\x1B[32m');
   }
 
-  /// الدالة الداخلية لتسجيل الرسائل
-  /// 
-  /// [level] مستوى الرسالة
-  /// [message] الرسالة
-  /// [color] اللون في console
-  /// [error] الخطأ (اختياري)
-  /// [stackTrace] stack trace (اختياري)
+  /// Internal dispatch helper formatting log strings with timestamps and ANSI colors.
   static void _log(
     String level,
     String message,
@@ -117,30 +89,24 @@ class ErrorHandler {
     final timestamp = DateTime.now().toIso8601String();
     final logMessage = '$color[$level] [$timestamp] $message\x1B[0m';
 
-    // التسجيل في console مع الألوان
     developer.log(logMessage, name: 'Y0ToDo');
 
-    // إذا كان هناك خطأ، نسجل التفاصيل الإضافية
     if (error != null) {
       developer.log('Error details: $error', name: 'Y0ToDo');
     }
 
-    // إذا كان هناك stack trace، نسجله بالكامل
     if (stackTrace != null) {
       developer.log('Stack trace:\n$stackTrace', name: 'Y0ToDo');
     }
   }
 
-  /// التحقق مما إذا كان المعالج مهيأً
+  /// Indicates whether the error handler is initialized.
   static bool get isInitialized => _isInitialized;
 }
 
-/// استثناءات مخصصة للمستودع
+/// Custom domain exception for repository data operation failures.
 class TaskRepositoryException implements Exception {
-  /// رسالة الخطأ
   final String message;
-  
-  /// السبب الأصلي للخطأ
   final Exception? cause;
 
   TaskRepositoryException(this.message, {this.cause});
@@ -149,9 +115,8 @@ class TaskRepositoryException implements Exception {
   String toString() => 'TaskRepositoryException: $message${cause != null ? ' (Caused by: $cause)' : ''}';
 }
 
-/// استثناء مهمة غير موجودة
+/// Exception raised when a task cannot be located by ID.
 class TaskNotFoundException implements Exception {
-  /// معرف المهمة
   final String taskId;
   
   TaskNotFoundException(this.taskId);
@@ -160,12 +125,9 @@ class TaskNotFoundException implements Exception {
   String toString() => 'TaskNotFoundException: Task with ID "$taskId" not found';
 }
 
-/// استثناء تهيئة الخدمة
+/// Exception raised when a background or platform service fails initialization.
 class ServiceInitializationException implements Exception {
-  /// اسم الخدمة
   final String serviceName;
-  
-  /// السبب
   final String reason;
 
   ServiceInitializationException(this.serviceName, this.reason);
@@ -174,12 +136,9 @@ class ServiceInitializationException implements Exception {
   String toString() => 'ServiceInitializationException: Failed to initialize $serviceName - $reason';
 }
 
-/// استثناء الشبكة
+/// Exception raised during network or remote synchronization failures.
 class NetworkException implements Exception {
-  /// رسالة الخطأ
   final String message;
-  
-  /// رمز الخطأ (اختياري)
   final int? statusCode;
 
   NetworkException(this.message, {this.statusCode});
@@ -188,12 +147,9 @@ class NetworkException implements Exception {
   String toString() => 'NetworkException: $message${statusCode != null ? ' (Status: $statusCode)' : ''}';
 }
 
-/// استثناء الصلاحيات
+/// Exception raised when a mandatory permission is denied.
 class PermissionException implements Exception {
-  /// الصلاحية المطلوبة
   final String permission;
-  
-  /// رسالة الخطأ
   final String message;
 
   PermissionException(this.permission, this.message);
@@ -202,12 +158,9 @@ class PermissionException implements Exception {
   String toString() => 'PermissionException: $permission - $message';
 }
 
-/// استثناء التخزين
+/// Exception raised when local storage operations fail.
 class StorageException implements Exception {
-  /// رسالة الخطأ
   final String message;
-  
-  /// العملية التي فشلت
   final String operation;
 
   StorageException(this.operation, this.message);
@@ -216,9 +169,9 @@ class StorageException implements Exception {
   String toString() => 'StorageException: Failed to $operation - $message';
 }
 
-/// مساعد لتسهيل تسجيل الأخطاء
+/// Convenient helper for structured operational logging.
 class Logger {
-  /// تسجيل خطأ في عملية محددة
+  /// Logs an error occurring within a specific named operation.
   static void errorInOperation(String operation, Object error, {StackTrace? stackTrace}) {
     ErrorHandler.logError(
       'Error in $operation',
@@ -227,13 +180,13 @@ class Logger {
     );
   }
 
-  /// تسجيل نجاح عملية
+  /// Logs success for a specific named operation.
   static void operationSuccess(String operation, {String? details}) {
     final message = details != null ? '$operation completed successfully: $details' : '$operation completed successfully';
     ErrorHandler.logSuccess(message);
   }
 
-  /// تسجيل فشل عملية
+  /// Logs failure for a specific named operation.
   static void operationFailed(String operation, String reason, {Object? error}) {
     ErrorHandler.logError(
       '$operation failed: $reason',
@@ -241,7 +194,7 @@ class Logger {
     );
   }
 
-  /// تسجيل بدء عملية
+  /// Logs initiation of a specific named operation.
   static void operationStarted(String operation, {Map<String, dynamic>? parameters}) {
     final message = parameters != null 
         ? 'Started $operation with parameters: $parameters'

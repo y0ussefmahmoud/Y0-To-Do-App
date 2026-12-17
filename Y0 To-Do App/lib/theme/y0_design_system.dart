@@ -1,82 +1,76 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 
-/// 🎨 Y0 To-Do App Design System - Editorial Neo-Minimalism
+/// Y0 To-Do App Design System - Editorial Neo-Minimalism.
 /// 
-/// This file contains the complete design system based on the "Digital Sanctuary" concept.
-/// The design system focuses on Neo-morphic soft-focus depth with Editorial Asymmetry.
-/// 
-/// Key Principles:
-/// - No 1px solid borders (The "No-Line" Rule)
-/// - Surface hierarchy through tonal shifts
-/// - Glassmorphism for floating elements
-/// - RTL-optimized typography scale
-/// - Ambient shadows instead of harsh shadows
-/// 
-
+/// Provides unified design tokens and themed configurations:
+/// - "No-Line" Rule: Soft depth hierarchy via tonal surface contrast rather than borders.
+/// - Surface layers stacked for natural visual elevation.
+/// - Glassmorphism support for contextual floating toolbars.
+/// - RTL-optimized typography scale tailored for Arabic and Latin text.
+/// - Ambient light shadows substituting high-contrast drop shadows.
 class Y0DesignSystem {
-  Y0DesignSystem._(); // Private constructor for singleton pattern
+  Y0DesignSystem._();
 
   // ==================== COLOR SYSTEM ====================
   
-  /// 🌱 Primary Color Palette - Botanical Greens for Growth & Calm
-  static const Color primary = Color(0xFF126D27); // Deep forest green
-  static const Color primaryContainer = Color(0xFF66BB6A); // Fresh green
-  static const Color onPrimary = Color(0xFFFFFFFF); // White text on primary
-  static const Color onPrimaryContainer = Color(0xFF004814); // Dark green text
+  /// Primary botanical green tokens
+  static const Color primary = Color(0xFF126D27);
+  static const Color primaryContainer = Color(0xFF66BB6A);
+  static const Color onPrimary = Color(0xFFFFFFFF);
+  static const Color onPrimaryContainer = Color(0xFF004814);
   
-  /// 🌿 Surface Hierarchy - The "No-Line" Rule Implementation
-  /// Surfaces are stacked to create depth without borders
-  static const Color surface = Color(0xFFFCF9F8); // Base layer - warm off-white
-  static const Color surfaceContainerLowest = Color(0xFFFFFFFF); // Floating elements
-  static const Color surfaceContainerLow = Color(0xFFF6F3F2); // Secondary sectioning
-  static const Color surfaceContainer = Color(0xFFF1EDEA); // Default container
-  static const Color surfaceContainerHigh = Color(0xFFEAE6E3); // Elevated content
-  static const Color surfaceContainerHighest = Color(0xFFE5E2E1); // Primary cards
+  /// Light mode tonal surface hierarchy
+  static const Color surface = Color(0xFFFCF9F8);
+  static const Color surfaceContainerLowest = Color(0xFFFFFFFF);
+  static const Color surfaceContainerLow = Color(0xFFF6F3F2);
+  static const Color surfaceContainer = Color(0xFFF1EDEA);
+  static const Color surfaceContainerHigh = Color(0xFFEAE6E3);
+  static const Color surfaceContainerHighest = Color(0xFFE5E2E1);
   
-  /// 🌙 Dark Mode Surfaces - Based on HTML Dark Mode
-  static const Color surfaceDark = Color(0xFF1E1E1E); // Main dark background
-  static const Color surfaceContainerLowestDark = Color(0xFF1E1E1E); // Dark floating elements
-  static const Color surfaceContainerLowDark = Color(0xFF2D2D2D); // Dark secondary sections
-  static const Color surfaceContainerDark = Color(0xFF1E1E1E); // Dark default containers
-  static const Color surfaceContainerHighDark = Color(0xFF252525); // Dark elevated content
-  static const Color surfaceContainerHighestDark = Color(0xFF333333); // Dark primary cards
+  /// Dark mode tonal surface hierarchy
+  static const Color surfaceDark = Color(0xFF1E1E1E);
+  static const Color surfaceContainerLowestDark = Color(0xFF1E1E1E);
+  static const Color surfaceContainerLowDark = Color(0xFF2D2D2D);
+  static const Color surfaceContainerDark = Color(0xFF1E1E1E);
+  static const Color surfaceContainerHighDark = Color(0xFF252525);
+  static const Color surfaceContainerHighestDark = Color(0xFF333333);
   
-  /// 📝 Text Colors - High Contrast for Readability
-  static const Color onSurface = Color(0xFF1C1C1C); // Main text - warm charcoal
-  static const Color onSurfaceVariant = Color(0xFF4A4543); // Secondary text
-  static const Color onSurfaceDark = Color(0xFFFFFFFF); // Dark mode main text (pure white)
-  static const Color onSurfaceVariantDark = Color(0xFFB3B3B3); // Dark mode secondary (gray)
+  /// High-contrast typography tones
+  static const Color onSurface = Color(0xFF1C1C1C);
+  static const Color onSurfaceVariant = Color(0xFF4A4543);
+  static const Color onSurfaceDark = Color(0xFFFFFFFF);
+  static const Color onSurfaceVariantDark = Color(0xFFB3B3B3);
   
-  /// 🎯 Priority Colors - Semantic Color System
-  static const Color priorityHigh = Color(0xFFffb4ab); // Light red for dark mode visibility
-  static const Color priorityMedium = Color(0xFFFF9800); // Warm orange for normal
-  static const Color priorityLow = Color(0xFF4CAF50); // Calm green for low priority
+  /// Semantic priority indicator colors
+  /// High matches the solid red used by the priority selector in AddEditTaskScreen (Colors.red.shade700).
+  static const Color priorityHigh = Color(0xFFD32F2F);
+  static const Color priorityMedium = Color(0xFFFF9800);
+  static const Color priorityLow = Color(0xFF4CAF50);
   
-  /// 🔵 Accent Colors - Interactive Elements
-  static const Color accentBlue = Color(0xFF2196F3); // Interactive blue
-  static const Color outlineVariant = Color(0xFFBFCABA); // Ghost border color
+  /// Interactive accent colors
+  static const Color accentBlue = Color(0xFF2196F3);
+  static const Color outlineVariant = Color(0xFFBFCABA);
   
   // ==================== TYPOGRAPHY SYSTEM ====================
   
-  /// 📖 RTL Editorial Typography Scale
-  /// Optimized for Arabic script with proper line-height and spacing
+  /// RTL-optimized editorial typography styles
   static const TextStyle displayLarge = TextStyle(
-    fontSize: 57.0, // 3.5rem - Magazine header feel
+    fontSize: 57.0,
     fontWeight: FontWeight.w400,
     letterSpacing: -0.25,
-    height: 1.2, // Tighter for headlines
+    height: 1.2,
     color: onSurface,
   );
   
   static const TextStyle headlineMedium = TextStyle(
-    fontSize: 28.0, // 1.75rem - Clear direction for titles
+    fontSize: 28.0,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.0,
     height: 1.3,
@@ -84,15 +78,15 @@ class Y0DesignSystem {
   );
   
   static const TextStyle bodyLarge = TextStyle(
-    fontSize: 16.0, // 1rem - Standard for task descriptions
+    fontSize: 16.0,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.5,
-    height: 1.6, // Accommodate Arabic ascenders/descenders
+    height: 1.6,
     color: onSurface,
   );
   
   static const TextStyle labelMedium = TextStyle(
-    fontSize: 12.0, // 0.75rem - Functional context for metadata
+    fontSize: 12.0,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.5,
     height: 1.4,
@@ -101,42 +95,39 @@ class Y0DesignSystem {
   
   // ==================== SPACING SYSTEM ====================
   
-  /// 📏 Spacing Scale - Based on 8pt grid system
-  /// Consistent spacing for visual rhythm
-  static const double spacing2 = 8.0;   // Small elements
-  static const double spacing3 = 16.0;  // Standard spacing
-  static const double spacing4 = 24.0;  // Section separation
-  static const double spacing5 = 32.0;  // Major sections
-  static const double spacing6 = 48.0;  // Page sections
-  static const double spacing7 = 64.0;  // Hero sections
+  /// Standard 8pt spacing tokens
+  static const double spacing2 = 8.0;
+  static const double spacing3 = 16.0;
+  static const double spacing4 = 24.0;
+  static const double spacing5 = 32.0;
+  static const double spacing6 = 48.0;
+  static const double spacing7 = 64.0;
   
   // ==================== CORNER RADIUS SYSTEM ====================
   
-  /// 🔄 Corner Radius - Soft Minimalist Aesthetic
-  /// No sharp corners - everything feels soft and approachable
-  static const double radiusSmall = 8.0;   // 0.5rem - Minimum allowed
-  static const double radiusMedium = 16.0; // 1rem - Standard cards
-  static const double radiusLarge = 24.0;  // 1.5rem - Important elements
-  static const double radiusXLarge = 32.0; // 2rem - Hero elements
+  /// Soft curvature corner radii
+  static const double radiusSmall = 8.0;
+  static const double radiusMedium = 16.0;
+  static const double radiusLarge = 24.0;
+  static const double radiusXLarge = 32.0;
   
   // ==================== ELEVATION & SHADOWS ====================
   
-  /// 🌫️ Ambient Shadows - Soft, Natural Light
-  /// Replaces harsh shadows with ambient, tinted shadows
+  /// Ambient natural lighting drop shadows
   static List<BoxShadow> get ambientShadow => [
     BoxShadow(
-      color: onSurface.withValues(alpha: 0.04), // 4% opacity
+      color: onSurface.withValues(alpha: 0.04),
       blurRadius: 40.0,
       offset: const Offset(0, 8),
     ),
     BoxShadow(
-      color: onSurface.withValues(alpha: 0.06), // 6% opacity
+      color: onSurface.withValues(alpha: 0.06),
       blurRadius: 60.0,
       offset: const Offset(0, 16),
     ),
   ];
   
-  /// 🌟 Floating Element Shadow - For elevated cards
+  /// Elevated floating card shadow
   static List<BoxShadow> get floatingShadow => [
     BoxShadow(
       color: onSurface.withValues(alpha: 0.08),
@@ -147,34 +138,31 @@ class Y0DesignSystem {
   
   // ==================== GRADIENTS ====================
   
-  /// 🎨 Signature Gradient - Primary CTAs and Hero Elements
-  /// Subtle linear gradient at 135-degree angle
+  /// Signature primary action gradient
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [primary, primaryContainer],
   );
   
-  /// 🌊 Glassmorphism Effect - For floating navigation and overlays
-  /// Surface at 70% opacity with 24px backdrop blur
+  /// Translucent glassmorphism background surface
   static Color get glassSurface => surface.withValues(alpha: 0.7);
   
   // ==================== ANIMATION DURATIONS ====================
   
-  /// ⏱️ Animation Timing - Natural, Spring-like Motion
+  /// Natural animation duration curves
   static const Duration animationFast = Duration(milliseconds: 200);
   static const Duration animationMedium = Duration(milliseconds: 300);
   static const Duration animationSlow = Duration(milliseconds: 500);
   
   // ==================== THEME DATA ====================
   
-  /// 🌞 Light Theme - Editorial Neo-Minimalism
+  /// Configured Light Theme
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       
-      // Color Scheme
       colorScheme: const ColorScheme.light(
         primary: primary,
         primaryContainer: primaryContainer,
@@ -191,7 +179,6 @@ class Y0DesignSystem {
         outlineVariant: outlineVariant,
       ),
       
-      // Typography
       textTheme: const TextTheme(
         displayLarge: displayLarge,
         headlineMedium: headlineMedium,
@@ -199,7 +186,6 @@ class Y0DesignSystem {
         labelMedium: labelMedium,
       ),
       
-      // Component Themes
       cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -244,7 +230,7 @@ class Y0DesignSystem {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMedium),
           borderSide: BorderSide(
-            color: outlineVariant.withValues(alpha: 0.15), // Ghost border
+            color: outlineVariant.withValues(alpha: 0.15),
             width: 1,
           ),
         ),
@@ -260,13 +246,12 @@ class Y0DesignSystem {
     );
   }
   
-  /// 🌙 Dark Theme - Warm Professional Darkness
+  /// Configured Dark Theme
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       
-      // Color Scheme
       colorScheme: const ColorScheme.dark(
         primary: primaryContainer,
         primaryContainer: primary,
@@ -283,7 +268,6 @@ class Y0DesignSystem {
         outlineVariant: outlineVariant,
       ),
       
-      // Typography
       textTheme: const TextTheme(
         displayLarge: TextStyle(
           fontSize: 57.0,
@@ -315,7 +299,6 @@ class Y0DesignSystem {
         ),
       ),
       
-      // Component Themes
       cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -360,7 +343,7 @@ class Y0DesignSystem {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMedium),
           borderSide: BorderSide(
-            color: outlineVariant.withValues(alpha: 0.15), // Ghost border
+            color: outlineVariant.withValues(alpha: 0.15),
             width: 1,
           ),
         ),
@@ -379,33 +362,33 @@ class Y0DesignSystem {
 
 // ==================== EXTENSIONS ====================
 
-/// 🎨 Extension for easy access to design tokens
+/// Design token access convenience extensions on BuildContext.
 extension Y0ThemeExtension on BuildContext {
-  /// 🎨 Get the current theme
+  /// The current active ThemeData.
   ThemeData get theme => Theme.of(this);
   
-  /// 🎨 Get the current color scheme
+  /// The current active ColorScheme.
   ColorScheme get colorScheme => Theme.of(this).colorScheme;
   
-  /// 🎨 Get the current text theme
+  /// The current active TextTheme.
   TextTheme get textTheme => Theme.of(this).textTheme;
   
-  /// 🎨 Check if dark mode is enabled
+  /// Whether the active theme is in dark mode.
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
   
-  /// 🎨 Get responsive spacing based on screen size
+  /// Responsive spacing based on screen width.
   double getResponsiveSpacing(double baseSpacing) {
     final screenWidth = MediaQuery.of(this).size.width;
-    if (screenWidth < 360) return baseSpacing * 0.8; // Small screens
-    if (screenWidth > 600) return baseSpacing * 1.2; // Tablets
-    return baseSpacing; // Default
+    if (screenWidth < 360) return baseSpacing * 0.8;
+    if (screenWidth > 600) return baseSpacing * 1.2;
+    return baseSpacing;
   }
   
-  /// 🎨 Get responsive font size
+  /// Responsive font sizing based on screen width.
   double getResponsiveFontSize(double baseFontSize) {
     final screenWidth = MediaQuery.of(this).size.width;
-    if (screenWidth < 360) return baseFontSize * 0.9; // Small screens
-    if (screenWidth > 600) return baseFontSize * 1.1; // Tablets
-    return baseFontSize; // Default
+    if (screenWidth < 360) return baseFontSize * 0.9;
+    if (screenWidth > 600) return baseFontSize * 1.1;
+    return baseFontSize;
   }
 }

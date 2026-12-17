@@ -1,37 +1,34 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import '../theme/y0_design_system.dart';
 
-/// 🌟 Daily Progress Orb Widget
+/// Circular neo-morphic progress gauge widget.
 /// 
-/// ويدجت لعرض مؤشر التقدم الدائري مع تأثيرات Neo-morphic
-/// يعرض نسبة الإنجاز اليومية بشكل جذاب وتفاعلي
-/// 
-/// @author Y0 Tech Solutions
-/// @version 3.1.0
+/// Visualizes task completion percentage with smooth cubic curve animations
+/// and subtle drop-shadow effects.
 class DailyProgressOrb extends StatefulWidget {
-  /// نسبة التقدم (0.0 إلى 1.0)
+  /// Completion fraction (0.0 to 1.0).
   final double progress;
   
-  /// حجم المؤشر
+  /// Gauge diameter.
   final double size;
   
-  /// لون التقدم
+  /// Progress stroke foreground color.
   final Color? progressColor;
   
-  /// لون الخلفية
+  /// Track background stroke color.
   final Color? backgroundColor;
   
-  /// عرض النسبة المئوية
+  /// Whether to display percentage text in center.
   final bool showPercentage;
   
-  /// نص مخصص بدلاً من النسبة المئوية
+  /// Optional custom label rendered in center.
   final String? customText;
 
   const DailyProgressOrb({
@@ -69,7 +66,6 @@ class _DailyProgressOrbState extends State<DailyProgressOrb>
       curve: Curves.easeInOutCubic,
     ));
 
-    // بدء الرسوم المتحركة
     _animationController.forward();
   }
 
@@ -98,7 +94,7 @@ class _DailyProgressOrbState extends State<DailyProgressOrb>
   Widget build(BuildContext context) {
     final progressColor = widget.progressColor ?? Y0DesignSystem.onPrimary;
     final backgroundColor = widget.backgroundColor ?? 
-        Y0DesignSystem.onPrimary.withValues(alpha:0.2);
+        Y0DesignSystem.onPrimary.withValues(alpha: 0.2);
     
     return SizedBox(
       width: widget.size,
@@ -122,7 +118,6 @@ class _DailyProgressOrbState extends State<DailyProgressOrb>
     );
   }
 
-  /// 📝 نص وسط المؤشر
   Widget _buildCenterText(Color progressColor) {
     if (widget.customText != null) {
       return Text(
@@ -151,7 +146,7 @@ class _DailyProgressOrbState extends State<DailyProgressOrb>
   }
 }
 
-/// 🎨 Custom Painter لرسم المؤشر الدائري
+/// Custom painter rendering the circular arc and neo-morphic glow.
 class _ProgressOrbPainter extends CustomPainter {
   final double progress;
   final Color progressColor;
@@ -170,7 +165,6 @@ class _ProgressOrbPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (size.width - strokeWidth) / 2;
 
-    // رسم خلفية المؤشر
     final backgroundPaint = Paint()
       ..color = backgroundColor
       ..strokeWidth = strokeWidth
@@ -179,7 +173,6 @@ class _ProgressOrbPainter extends CustomPainter {
 
     canvas.drawCircle(center, radius, backgroundPaint);
 
-    // رسم شريط التقدم
     if (progress > 0) {
       final progressPaint = Paint()
         ..color = progressColor
@@ -190,17 +183,16 @@ class _ProgressOrbPainter extends CustomPainter {
       final sweepAngle = progress * 2 * 3.14159265359;
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
-        -3.14159265359 / 2, // البدء من الأعلى
+        -3.14159265359 / 2,
         sweepAngle,
         false,
         progressPaint,
       );
     }
 
-    // إضافة تأثير Neo-morphic (ظل خفيف)
     if (progress > 0) {
       final shadowPaint = Paint()
-        ..color = progressColor.withValues(alpha:0.1)
+        ..color = progressColor.withValues(alpha: 0.1)
         ..strokeWidth = strokeWidth * 2
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
@@ -225,21 +217,11 @@ class _ProgressOrbPainter extends CustomPainter {
   }
 }
 
-/// 📊 Daily Progress Card Widget
-/// 
-/// بطاقة متكاملة لعرض تقدم اليوم مع مؤشر دائري ومعلومات إضافية
-/// تتبع نظام التصميم Neo-morphic
+/// Self-contained banner combining progress metrics with circular orb.
 class DailyProgressCard extends StatelessWidget {
-  /// نسبة الإنجاز
   final double progress;
-  
-  /// عدد المهام المكتملة
   final int completedTasks;
-  
-  /// عدد المهام الإجمالي
   final int totalTasks;
-  
-  /// رسالة تشجيعية
   final String? message;
 
   const DailyProgressCard({
@@ -253,10 +235,10 @@ class DailyProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaultMessage = progress >= 0.75
-        ? 'أنت قريب جداً من إنهاء خطتك اليومية!'
+        ? 'Almost finished with your daily schedule!'
         : progress >= 0.5
-            ? 'أنت تسير بخطى جيدة، استمر!'
-            : 'لنبدأ اليوم بإنجاز مهامك!';
+            ? 'Good progress, keep going!'
+            : 'Start tackling your tasks today!';
 
     return Container(
       padding: const EdgeInsets.all(Y0DesignSystem.spacing4),
@@ -268,14 +250,13 @@ class DailyProgressCard extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // معلومات التقدم
           Expanded(
             flex: 3,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  'إنجازك لليوم: ${(progress * 100).round()}%',
+                  'Daily Progress: ${(progress * 100).round()}%',
                   style: context.textTheme.headlineMedium?.copyWith(
                     color: Y0DesignSystem.onPrimary,
                     fontWeight: FontWeight.bold,
@@ -287,13 +268,12 @@ class DailyProgressCard extends StatelessWidget {
                 Text(
                   message ?? defaultMessage,
                   style: context.textTheme.bodyLarge?.copyWith(
-                    color: Y0DesignSystem.onPrimary.withValues(alpha:0.8),
+                    color: Y0DesignSystem.onPrimary.withValues(alpha: 0.8),
                   ),
                 ),
                 
                 const SizedBox(height: Y0DesignSystem.spacing2),
                 
-                // إحصائيات المهام
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -303,11 +283,11 @@ class DailyProgressCard extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Y0DesignSystem.onPrimary.withValues(alpha:0.2),
+                        color: Y0DesignSystem.onPrimary.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        '$completedTasks من $totalTasks مهمة',
+                        '$completedTasks of $totalTasks tasks',
                         style: context.textTheme.labelMedium?.copyWith(
                           color: Y0DesignSystem.onPrimary,
                           fontWeight: FontWeight.w500,
@@ -319,20 +299,18 @@ class DailyProgressCard extends StatelessWidget {
                 
                 const SizedBox(height: Y0DesignSystem.spacing3),
                 
-                // شريط التقدم الخطي
                 _buildLinearProgress(context),
               ],
             ),
           ),
           
-          // المؤشر الدائري
           Expanded(
             flex: 1,
             child: DailyProgressOrb(
               progress: progress,
               size: 80,
               progressColor: Y0DesignSystem.onPrimary,
-              backgroundColor: Y0DesignSystem.onPrimary.withValues(alpha:0.2),
+              backgroundColor: Y0DesignSystem.onPrimary.withValues(alpha: 0.2),
             ),
           ),
         ],
@@ -340,12 +318,11 @@ class DailyProgressCard extends StatelessWidget {
     );
   }
 
-  /// 📊 شريط التقدم الخطي
   Widget _buildLinearProgress(BuildContext context) {
     return Container(
       height: 8,
       decoration: BoxDecoration(
-        color: Y0DesignSystem.onPrimary.withValues(alpha:0.2),
+        color: Y0DesignSystem.onPrimary.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(4),
       ),
       child: FractionallySizedBox(
@@ -357,7 +334,7 @@ class DailyProgressCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(4),
             boxShadow: [
               BoxShadow(
-                color: Y0DesignSystem.onPrimary.withValues(alpha:0.3),
+                color: Y0DesignSystem.onPrimary.withValues(alpha: 0.3),
                 blurRadius: 4,
                 offset: const Offset(0, 2),
               ),

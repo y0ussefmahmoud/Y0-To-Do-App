@@ -1,14 +1,15 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import '../models/app_settings.dart';
 import 'settings_section.dart';
 
+/// Configuration panel widget for adjusting speech rate, pitch, volume, and audio feedback.
 class VoiceSettingsPanel extends StatelessWidget {
   final AppSettings settings;
   final Function(double) onSpeechRateChanged;
@@ -33,7 +34,7 @@ class VoiceSettingsPanel extends StatelessWidget {
       child: Column(
         children: [
           const SettingsSection(
-            title: 'الإعدادات الصوتية',
+            title: 'Voice Settings',
             icon: Icons.record_voice_over,
           ),
           
@@ -45,8 +46,8 @@ class VoiceSettingsPanel extends StatelessWidget {
                   : Icons.volume_off,
               color: theme.colorScheme.primary,
             ),
-            title: const Text('تفعيل الأصوات'),
-            subtitle: const Text('تشغيل الأصوات والقراءة الصوتية'),
+            title: const Text('Enable Sound'),
+            subtitle: const Text('Play system sounds and text-to-speech'),
             value: settings.soundEnabled,
             onChanged: onSoundToggle,
           ),
@@ -58,7 +59,7 @@ class VoiceSettingsPanel extends StatelessWidget {
                 Icons.speed,
                 color: theme.colorScheme.primary,
               ),
-              title: const Text('سرعة القراءة'),
+              title: const Text('Reading Speed'),
               subtitle: Text('${(settings.speechRate * 100).toInt()}%'),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -66,12 +67,12 @@ class VoiceSettingsPanel extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.play_arrow),
                     onPressed: () => _testSpeech(context, 'test rate'),
-                    tooltip: 'تجربة',
+                    tooltip: 'Test',
                   ),
                   IconButton(
                     icon: const Icon(Icons.refresh),
                     onPressed: () => onSpeechRateChanged(0.5),
-                    tooltip: 'إعادة تعيين',
+                    tooltip: 'Reset',
                   ),
                 ],
               ),
@@ -94,7 +95,7 @@ class VoiceSettingsPanel extends StatelessWidget {
                 _getVolumeIcon(settings.speechVolume),
                 color: theme.colorScheme.primary,
               ),
-              title: const Text('مستوى الصوت'),
+              title: const Text('Volume'),
               subtitle: Text('${(settings.speechVolume * 100).toInt()}%'),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -102,12 +103,12 @@ class VoiceSettingsPanel extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.play_arrow),
                     onPressed: () => _testSpeech(context, 'test volume'),
-                    tooltip: 'تجربة',
+                    tooltip: 'Test',
                   ),
                   IconButton(
                     icon: const Icon(Icons.refresh),
                     onPressed: () => onSpeechVolumeChanged(0.8),
-                    tooltip: 'إعادة تعيين',
+                    tooltip: 'Reset',
                   ),
                 ],
               ),
@@ -130,7 +131,7 @@ class VoiceSettingsPanel extends StatelessWidget {
                 Icons.graphic_eq,
                 color: theme.colorScheme.primary,
               ),
-              title: const Text('نبرة الصوت'),
+              title: const Text('Voice Pitch'),
               subtitle: Text(settings.speechPitch.toStringAsFixed(1)),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -138,12 +139,12 @@ class VoiceSettingsPanel extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.play_arrow),
                     onPressed: () => _testSpeech(context, 'test pitch'),
-                    tooltip: 'تجربة',
+                    tooltip: 'Test',
                   ),
                   IconButton(
                     icon: const Icon(Icons.refresh),
                     onPressed: () => onSpeechPitchChanged(1.0),
-                    tooltip: 'إعادة تعيين',
+                    tooltip: 'Reset',
                   ),
                 ],
               ),
@@ -177,11 +178,9 @@ class VoiceSettingsPanel extends StatelessWidget {
 
   void _testSpeech(BuildContext context, String testType) {
     try {
-      // This would use the SpeechService to test speech
-      // For now, we'll just show a snackbar
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تجربة $testType'),
+          content: Text('Testing $testType'),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -191,7 +190,7 @@ class VoiceSettingsPanel extends StatelessWidget {
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('خطأ في تشغيل الصوت: $e'),
+          content: Text('Error testing audio: $e'),
           behavior: SnackBarBehavior.floating,
           backgroundColor: Colors.red,
           shape: RoundedRectangleBorder(

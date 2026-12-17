@@ -1,19 +1,19 @@
-﻿// Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
+// Developed by:
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/foundation.dart';
 import 'package:quick_actions/quick_actions.dart';
 
-/// خدمة اختصارات شاشة التطبيق (App Launcher Quick Actions)
+/// App Launcher Quick Actions service.
 ///
-/// تتيح للمستخدم الوصول السريع للوظائف الأساسية عند الضغط المطول على أيقونة التطبيق:
-/// 1. إضافة مهمة جديدة (action_add_task)
-/// 2. إدخال صوتي (action_voice)
-/// 3. إحصائيات اليوم (action_stats)
+/// Enables long-press app icon shortcuts on mobile home screens:
+/// 1. Add Task (action_add_task)
+/// 2. Voice Input (action_voice)
+/// 3. Today's Statistics (action_stats)
 class AppShortcutsService {
   static final AppShortcutsService _instance = AppShortcutsService._internal();
   factory AppShortcutsService() => _instance;
@@ -22,7 +22,7 @@ class AppShortcutsService {
   final QuickActions _quickActions = const QuickActions();
   void Function(String shortcutType)? onShortcutReceived;
 
-  /// تهيئة الاختصارات وتسجيل معالج الأحداث
+  /// Initializes quick action handlers and registers platform shortcuts.
   void initialize({void Function(String shortcutType)? handler}) {
     if (kIsWeb) return;
     if (defaultTargetPlatform != TargetPlatform.android &&

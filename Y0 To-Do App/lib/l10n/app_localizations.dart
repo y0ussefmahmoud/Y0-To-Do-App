@@ -803,7 +803,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAppSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'Y0 To-Do App v1.0.12'**
+  /// **'Y0 To-Do App v1.0.13'**
   String get aboutAppSubtitle;
 
   /// No description provided for @aboutAppDescription.

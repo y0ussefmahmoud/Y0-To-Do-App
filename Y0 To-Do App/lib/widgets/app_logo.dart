@@ -1,30 +1,30 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import '../l10n/l10n_extension.dart';
 import '../theme/y0_design_system.dart';
 
-/// 🌿 Official App Logo Widget
-///
+/// Official application branding logo widget.
+/// 
 /// Renders the official Y0 To-Do App branding asset with smooth scaling,
 /// optional elevation shadow, and a graceful vector fallback if the asset
 /// is unavailable.
 class AppLogo extends StatelessWidget {
-  /// Size of the square logo (width and height)
+  /// Size of the square logo (width and height).
   final double size;
 
-  /// Corner radius for the logo container
+  /// Corner radius for the logo container.
   final BorderRadius? borderRadius;
 
-  /// Whether to render a soft ambient shadow
+  /// Whether to render a soft ambient shadow.
   final bool showShadow;
 
-  /// Custom hero tag if used in hero transitions
+  /// Custom hero tag if used in hero transitions.
   final String? heroTag;
 
   const AppLogo({
@@ -107,21 +107,21 @@ class AppLogo extends StatelessWidget {
   }
 }
 
-/// 🏷️ App Brand Header Widget
-///
-/// Standardized header displaying the official AppLogo alongside the stylized
+/// Standardized brand title and logo header.
+/// 
+/// Displays the official AppLogo alongside the stylized
 /// app title, supporting RTL/LTR, dark/light themes, and responsive layouts.
 class AppBrandHeader extends StatelessWidget {
-  /// Logo dimension
+  /// Logo dimension.
   final double logoSize;
 
-  /// Custom text style for the app title
+  /// Custom text style for the app title.
   final TextStyle? titleStyle;
 
-  /// Whether to display the text title alongside the logo
+  /// Whether to display the text title alongside the logo.
   final bool showTitle;
 
-  /// Whether to show a small version badge (e.g., v1.0.12)
+  /// Whether to show a small version badge (e.g. v1.0.13).
   final bool showVersionBadge;
 
   const AppBrandHeader({
@@ -167,7 +167,7 @@ class AppBrandHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              'v1.0.12',
+              'v1.0.13',
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,

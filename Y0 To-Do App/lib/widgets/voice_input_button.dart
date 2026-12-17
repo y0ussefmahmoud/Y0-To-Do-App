@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,38 +12,21 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../providers/ai_provider.dart';
 import '../services/speech_service.dart';
 
-/// زر الإدخال الصوتي
+/// Voice input microphone button widget.
 /// 
-/// يوفر واجهة للتعرف على الصوت ومعالجة الأوامر الصوتية
-/// 
-/// الميزات:
-/// - التعرف على الصوت باللغة العربية
-/// - معالجة الأوامر الصوتية
-/// - رسوم متحركة أثناء الاستماع
-/// - قراءة تأكيد الأمر
-/// 
-/// مثال على الاستخدام:
-/// ```dart
-/// VoiceInputButton(
-///   onTextReceived: (text) {
-///     print('تم التعرف على: $text');
-///   },
-///   onCommandReceived: (command) {
-///     // معالجة الأمر
-///   },
-/// )
-/// ```
+/// Captures speech input, coordinates real-time listening state animations,
+/// displays input modals, and routes recognized voice commands.
 class VoiceInputButton extends ConsumerStatefulWidget {
-  /// دالة يتم استدعاؤها عند التعرف على النص
+  /// Invoked when plain transcribed text is returned.
   final Function(String)? onTextReceived;
   
-  /// دالة يتم استدعاؤها عند معالجة أمر صوتي
+  /// Invoked when a structured voice command is recognized.
   final Function(VoiceCommand)? onCommandReceived;
   
-  /// نص التلميح عند التحويم على الزر
+  /// Tooltip message.
   final String? tooltip;
   
-  /// هل الزر بحجم مصغر؟
+  /// Whether to render in miniature compact dimensions.
   final bool isCompact;
 
   const VoiceInputButton({
@@ -65,7 +48,7 @@ class _VoiceInputButtonState extends ConsumerState<VoiceInputButton> {
     final voiceNotifier = ref.read(voiceProvider.notifier);
 
     return Semantics(
-      label: 'إدخال صوتي، ${voiceState.isListening ? 'يستمع' : 'جاهز'}',
+      label: 'Voice input, ${voiceState.isListening ? 'listening' : 'ready'}',
       button: true,
       child: GestureDetector(
         onTap: () => _handleVoiceInput(voiceNotifier),
@@ -102,9 +85,6 @@ class _VoiceInputButtonState extends ConsumerState<VoiceInputButton> {
     );
   }
 
-  /// معالجة الضغط على زر الصوت
-  /// 
-  /// يبدأ أو يوقف الاستماع حسب الحالة
   Future<void> _handleVoiceInput(VoiceNotifier voiceNotifier) async {
     final voiceState = ref.read(voiceProvider);
     
@@ -113,20 +93,16 @@ class _VoiceInputButtonState extends ConsumerState<VoiceInputButton> {
       return;
     }
 
-    // إظهار dialog للتعليمات
     _showVoiceDialog();
 
     await voiceNotifier.startListening(
       onResult: (text) {
-        Navigator.of(context).pop(); // إغلاق الـ dialog
+        Navigator.of(context).pop();
         _handleVoiceResult(text, voiceNotifier);
       },
     );
   }
 
-  /// إظهار نافذة حوارية أثناء الاستماع
-  /// 
-  /// تعرض مؤشر تحميل وأمثلة على الأوامر
   void _showVoiceDialog() {
     showDialog(
       context: context,
@@ -136,7 +112,7 @@ class _VoiceInputButtonState extends ConsumerState<VoiceInputButton> {
           children: [
             Icon(Icons.mic, color: Colors.red),
             SizedBox(width: 8),
-            Text('الاستماع...'),
+            Text('Listening...'),
           ],
         ),
         content: Column(
@@ -144,10 +120,10 @@ class _VoiceInputButtonState extends ConsumerState<VoiceInputButton> {
           children: [
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
-            const Text('تحدث الآن...'),
+            const Text('Speak now...'),
             const SizedBox(height: 8),
             Text(
-              'أمثلة:\n• "أضف مهمة اجتماع غداً"\n• "ابحث عن مهام العمل"',
+              'Examples:\n"Add task meeting tomorrow"\n"Search work tasks"',
               style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
@@ -159,92 +135,65 @@ class _VoiceInputButtonState extends ConsumerState<VoiceInputButton> {
               ref.read(voiceProvider.notifier).stopListening();
               Navigator.of(context).pop();
             },
-            child: const Text('إلغاء'),
+            child: const Text('Cancel'),
           ),
         ],
       ),
     );
   }
 
-  /// معالجة نتيجة التعرف على الصوت
-  /// 
-  /// [text] النص الذي تم التعرف عليه
-  /// [voiceNotifier] مدير حالة الصوت
   void _handleVoiceResult(String text, VoiceNotifier voiceNotifier) {
     if (text.isEmpty) return;
 
-    // معالجة الأمر الصوتي
     final command = voiceNotifier.processCommand(text);
     
-    // إظهار النتيجة
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('تم التعرف على: "$text"'),
+        content: Text('Recognized: "$text"'),
         backgroundColor: Colors.green,
         duration: const Duration(seconds: 2),
       ),
     );
 
-    // تنفيذ الأمر
     if (widget.onCommandReceived != null) {
       widget.onCommandReceived!(command);
     } else if (widget.onTextReceived != null) {
       widget.onTextReceived!(text);
     }
 
-    // قراءة تأكيد الأمر
     _speakConfirmation(command);
   }
 
-  /// قراءة تأكيد الأمر بصوت عالٍ
-  /// 
-  /// [command] الأمر الذي تم تنفيذه
   void _speakConfirmation(VoiceCommand command) {
     String confirmation = '';
     
     switch (command.type) {
       case VoiceCommandType.addTask:
-        confirmation = 'تم إضافة المهمة';
+        confirmation = 'Task added';
         break;
       case VoiceCommandType.search:
-        confirmation = 'جاري البحث';
+        confirmation = 'Searching';
         break;
       case VoiceCommandType.showTasks:
-        confirmation = 'عرض المهام';
+        confirmation = 'Showing tasks';
         break;
       case VoiceCommandType.completeTask:
-        confirmation = 'تم إكمال المهمة';
+        confirmation = 'Task marked complete';
         break;
       case VoiceCommandType.deleteTask:
-        confirmation = 'تم حذف المهمة';
+        confirmation = 'Task deleted';
         break;
       default:
-        confirmation = 'لم أفهم الأمر';
+        confirmation = 'Command unrecognized';
     }
 
     ref.read(voiceProvider.notifier).speak(confirmation);
   }
 }
 
-/// نسخة مصغرة من زر الصوت
-/// 
-/// مثالية للاستخدام داخل حقول النص
-/// 
-/// مثال:
-/// ```dart
-/// TextField(
-///   decoration: InputDecoration(
-///     suffixIcon: CompactVoiceButton(
-///       onTextReceived: (text) => controller.text = text,
-///     ),
-///   ),
-/// )
-/// ```
+/// Compact inline microphone button for text input fields.
 class CompactVoiceButton extends ConsumerWidget {
-  /// دالة يتم استدعاؤها عند التعرف على النص
   final Function(String) onTextReceived;
-  
-  /// نص التلميح
   final String? tooltip;
 
   const CompactVoiceButton({
@@ -256,7 +205,7 @@ class CompactVoiceButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Tooltip(
-      message: tooltip ?? 'إدخال صوتي',
+      message: tooltip ?? 'Voice input',
       child: VoiceInputButton(
         isCompact: true,
         onTextReceived: onTextReceived,

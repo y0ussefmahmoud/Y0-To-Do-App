@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'dart:convert';
 import 'dart:math';
@@ -12,18 +12,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive/hive.dart';
 
-/// خدمة التشفير — Encryption Service
+/// Encryption management service.
 ///
-/// تدير مفتاح AES-256 المستخدم لتشفير صناديق Hive.
-/// المفتاح يُوّلَد عشوائياً عند أول تشغيل ويُخزَّن بأمان في:
-///   - Android Keystore (عبر flutter_secure_storage)
-///   - iOS Keychain (عبر flutter_secure_storage)
-///
-/// الاستخدام:
-/// ```dart
-/// final cipher = await EncryptionService.getCipher();
-/// final box = await Hive.openBox<Task>('tasksBox', encryptionCipher: cipher);
-/// ```
+/// Generates and manages cryptographic 256-bit AES keys for local Hive storage boxes.
+/// Persists key material using hardware-backed platform keystores:
+/// - Android Keystore (via encryptedSharedPreferences)
+/// - iOS Keychain (via KeychainAccessibility.first_unlock_this_device)
 class EncryptionService {
   static const _keyStorageKey = 'y0_hive_aes_key_v1';
 
@@ -36,16 +30,15 @@ class EncryptionService {
     ),
   );
 
-  /// الحصول على HiveAesCipher المستخدم لفتح صناديق Hive المشفرة.
+  /// Resolves the HiveAesCipher cipher used to open encrypted Hive boxes.
   ///
-  /// يُنشئ مفتاحاً عشوائياً عند أول استدعاء ويحفظه بأمان.
-  /// في الاستدعاءات اللاحقة يُعيد المفتاح المحفوظ.
+  /// Generates a cryptographically random 256-bit key on first execution,
+  /// persisting it to secure storage. Loads existing key on subsequent calls.
   static Future<HiveAesCipher> getCipher() async {
     try {
       String? storedKey = await _secureStorage.read(key: _keyStorageKey);
 
       if (storedKey == null) {
-        // توليد مفتاح AES-256 عشوائي (32 بايت = 256 بت)
         final key = _generateSecureKey();
         storedKey = base64UrlEncode(key);
         await _secureStorage.write(key: _keyStorageKey, value: storedKey);
@@ -62,7 +55,7 @@ class EncryptionService {
     }
   }
 
-  /// التحقق مما إذا كان المفتاح موجوداً بالفعل في التخزين الآمن.
+  /// Checks whether an encryption key currently exists in secure storage.
   static Future<bool> hasStoredKey() async {
     try {
       final key = await _secureStorage.read(key: _keyStorageKey);
@@ -72,7 +65,7 @@ class EncryptionService {
     }
   }
 
-  /// توليد مفتاح AES آمن عشوائياً بطول 32 بايت (256 بت).
+  /// Generates a cryptographically secure 32-byte (256-bit) random key.
   static List<int> _generateSecureKey() {
     final random = Random.secure();
     return List<int>.generate(32, (_) => random.nextInt(256));

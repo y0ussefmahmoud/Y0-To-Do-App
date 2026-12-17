@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +12,13 @@ import '../../../theme/y0_design_system.dart';
 import '../../../widgets/daily_progress_orb.dart';
 import '../../../providers/task_provider.dart';
 
+/// Highlight card showing today's task completion progress.
+/// 
+/// Includes:
+/// - Percentage indicator.
+/// - Dynamic motivational status message.
+/// - Ratio pill (e.g. 3 of 5 completed).
+/// - Linear animated progress bar and circular progress orb.
 class ProgressCard extends ConsumerWidget {
   const ProgressCard({super.key});
 
@@ -33,7 +40,7 @@ class ProgressCard extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // معلومات التقدم لمهام اليوم
+          // Left section: numerical progress, labels, and linear bar
           Expanded(
             flex: 3,
             child: Column(
@@ -66,7 +73,7 @@ class ProgressCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: Y0DesignSystem.spacing2),
-                // إحصائيات مهام اليوم
+                // Completed tasks counter pill
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -90,7 +97,7 @@ class ProgressCard extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: Y0DesignSystem.spacing3),
-                // شريط التقدم الخطي
+                // Linear progress bar
                 Container(
                   height: 8,
                   decoration: BoxDecoration(
@@ -118,7 +125,7 @@ class ProgressCard extends ConsumerWidget {
               ],
             ),
           ),
-          // المؤشر الدائري
+          // Right section: circular progress orb
           Expanded(
             flex: 1,
             child: DailyProgressOrb(

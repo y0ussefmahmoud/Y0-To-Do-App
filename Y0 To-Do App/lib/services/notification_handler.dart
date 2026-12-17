@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -15,30 +15,28 @@ import '../providers/task_provider.dart';
 import '../screens/add_edit_task_screen.dart';
 import '../utils/error_handler.dart';
 
-/// معالج إجراءات الإشعارات
+/// Notification Handler component.
 /// 
-/// مسؤول عن معالجة إجراءات الإشعارات (إكمال، تأجيل، التنقل)
-/// يفصل منطق المعالجة عن منطق الجدولة
+/// Responsible for handling user interactions with notifications (complete, snooze, navigation).
+/// Separates response processing from notification scheduling.
 class NotificationHandler {
-  /// Reference للوصول إلى providers
+  /// Reference for accessing Riverpod providers.
   static dynamic ref;
 
-  /// مفتاح للوصول إلى Navigator
+  /// Global key for accessing the root Navigator context.
   static GlobalKey<NavigatorState>? navigatorKey;
 
-  /// تعيين Reference للوصول إلى providers
+  /// Sets the provider reference.
   void setRef(dynamic providerRef) {
     ref = providerRef;
   }
 
-  /// تعيين مفتاح Navigator للوصول إلى context
+  /// Sets the global navigator key.
   void setNavigatorKey(GlobalKey<NavigatorState> key) {
     navigatorKey = key;
   }
 
-  /// معالج النقر على الإشعار
-  /// 
-  /// يتم استدعاؤه عندما ينقر المستخدم على الإشعار أو الأزرار التفاعلية
+  /// Handles incoming notification tap and action button responses.
   Future<void> handleNotificationTap(NotificationResponse response) async {
     final String? payload = response.payload;
     if (payload == null) return;
@@ -57,27 +55,24 @@ class NotificationHandler {
         await handleSnoozeTomorrowAction(payload);
         break;
       default:
-        // النقر على الإشعار نفسه - فتح شاشة تفاصيل المهمة
+        // Main notification body tap: navigate to task details screen
         await navigateToTaskDetail(payload);
         break;
     }
   }
 
-  /// معالجة إجراء إكمال المهمة
+  /// Handles the 'complete' notification action.
   /// 
-  /// تدعم العملية في الخلفية والforeground
-  /// تستخدم Hive مباشرة لضمان العمل حتى عندما يكون ref null
-  /// 
-  /// [taskId] معرف المهمة المراد إكمالها
+  /// Supports both foreground and background state changes.
+  /// Falls back to direct Hive storage operations when provider context is unavailable.
   Future<void> handleCompleteAction(String taskId) async {
     try {
-      // التحقق من صحة معرف المهمة
       if (taskId.isEmpty) {
         ErrorHandler.logWarning('Task ID is empty for completion');
         return;
       }
       
-      // محاولة استخدام Riverpod إذا كان متاحاً (foreground)
+      // Attempt completion via Riverpod if in foreground
       if (ref != null) {
         try {
           await ref!.read(tasksProvider.notifier).toggleDone(taskId);
@@ -85,11 +80,11 @@ class NotificationHandler {
           return;
         } catch (riverpodError) {
           ErrorHandler.handleError(riverpodError, null, context: 'NotificationHandler.handleCompleteAction.riverpod');
-          // الاستمرار مع Hive كخطة بديلة
+          // Fall back to direct Hive storage update
         }
       }
       
-      // استخدام Hive مباشرة (background support)
+      // Direct Hive access for background execution
       if (!Hive.isBoxOpen('tasksBox')) {
         ErrorHandler.logInfo('Tasks box not open, attempting to open...');
         await Hive.openBox<Task>('tasksBox');
@@ -99,18 +94,16 @@ class NotificationHandler {
       final task = box.get(taskId);
       
       if (task != null) {
-        // التحقق من أن المهمة غير مكتملة بالفعل
         if (task.isDone) {
           ErrorHandler.logInfo('Task already completed: $taskId');
           return;
         }
         
-        // تحديث حالة المهمة
         final updatedTask = task.copyWith(isDone: true);
         await box.put(taskId, updatedTask);
         ErrorHandler.logSuccess('Task completed via Hive: $taskId');
         
-        // محاولة تحديث providers إذا كان التطبيق في foreground
+        // Refresh Riverpod state if in foreground
         if (ref != null) {
           try {
             await ref!.read(tasksProvider.notifier).refresh();
@@ -127,65 +120,46 @@ class NotificationHandler {
     }
   }
 
-  /// معالجة إجراء تأجيل المهمة
-  /// 
-  /// يقوم بتأجيل الإشعار لمدة 15 دقيقة
-  /// لا يغير حالة المهمة نفسها، فقط يؤجل التذكير
-  /// 
-  /// [taskId] معرف المهمة المراد تأجيل إشعارها
+  /// Handles the 15-minute snooze notification action.
   Future<void> handleSnoozeAction(String taskId) async {
     try {
-      // التحقق من صحة معرف المهمة
       if (taskId.isEmpty) {
         ErrorHandler.logWarning('Task ID is empty for snooze');
         return;
       }
-      
-      // سيتم التعامل مع التأجيل في NotificationScheduler
       ErrorHandler.logInfo('Task snoozed: $taskId');
     } catch (e) {
       ErrorHandler.handleError(e, null, context: 'NotificationHandler.handleSnoozeAction');
     }
   }
 
-  /// معالجة إجراء تأجيل المهمة لصباح الغد
-  /// 
-  /// يقوم بتأجيل الإشعار إلى الساعة 9:00 صباح اليوم التالي
-  /// 
-  /// [taskId] معرف المهمة المراد تأجيل إشعارها
+  /// Handles the next-morning snooze notification action.
   Future<void> handleSnoozeTomorrowAction(String taskId) async {
     try {
       if (taskId.isEmpty) {
         ErrorHandler.logWarning('Task ID is empty for snooze tomorrow');
         return;
       }
-      
       ErrorHandler.logInfo('Task snoozed until tomorrow: $taskId');
     } catch (e) {
       ErrorHandler.handleError(e, null, context: 'NotificationHandler.handleSnoozeTomorrowAction');
     }
   }
 
-  /// التنقل إلى شاشة تفاصيل المهمة
-  /// 
-  /// تدعم التنقل في foreground وحفظ المعرف للتنقل عند فتح التطبيق
-  /// 
-  /// [taskId] معرف المهمة المراد عرض تفاصيلها
+  /// Navigates to the task details or edit screen for the specified [taskId].
   Future<void> navigateToTaskDetail(String taskId) async {
     try {
-      // التحقق من صحة معرف المهمة
       if (taskId.isEmpty) {
         ErrorHandler.logWarning('Task ID is empty for navigation');
         return;
       }
       
-      // التحقق من وجود context للتنقل الفوري (foreground)
+      // Check for available foreground context
       if (navigatorKey?.currentContext != null) {
         final context = navigatorKey!.currentContext!;
-        
         Task? task;
         
-        // البحث عن المهمة في قائمة المهام عبر Riverpod
+        // Search task within Riverpod provider state
         if (ref != null) {
           try {
             final tasks = ref!.read(tasksProvider);
@@ -195,7 +169,7 @@ class NotificationHandler {
           }
         }
         
-        // إذا لم يتم العثور على المهمة، استخدام Hive مباشرة
+        // Fall back to direct Hive lookup if not resolved in state
         if (task == null) {
           try {
             if (!Hive.isBoxOpen('tasksBox')) {
@@ -208,7 +182,6 @@ class NotificationHandler {
           }
         }
         
-        // تنقل إلى شاشة التفاصيل إذا تم العثور على المهمة
         if (task != null) {
           if (context.mounted) {
             Navigator.push(
@@ -227,7 +200,7 @@ class NotificationHandler {
         ErrorHandler.logInfo('No context available, app might be in background');
       }
       
-      // إذا لم يكن هناك context أو التطبيق مغلق، حفظ المعرف في shared preferences
+      // Store pending navigation in SharedPreferences for delayed opening
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('pending_task_navigation', taskId);
       ErrorHandler.logSuccess('Task ID saved for navigation on app open: $taskId');
@@ -235,7 +208,7 @@ class NotificationHandler {
     } catch (e) {
       ErrorHandler.handleError(e, null, context: 'NotificationHandler.navigateToTaskDetail');
       
-      // محاولة حفظ المعرف كخطة احتياطية
+      // Persist navigation attempt as fallback
       try {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('pending_task_navigation', taskId);
@@ -246,9 +219,9 @@ class NotificationHandler {
     }
   }
 
-  /// التحقق من وجود تنقل معلق ومعالجته
+  /// Verifies and executes pending navigations initiated via notification taps.
   /// 
-  /// يتم استدعاؤه عند بدء التطبيق للتحقق من وجود مهمة محفوظة للتنقل
+  /// Typically invoked during application initialization.
   Future<void> checkPendingNavigation() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -257,28 +230,24 @@ class NotificationHandler {
       if (pendingTaskId != null && pendingTaskId.isNotEmpty) {
         ErrorHandler.logInfo('Found pending navigation for task: $pendingTaskId');
         
-        // حذف المعرف المحفوظ فوراً لتجنب التكرار
+        // Remove pending key immediately to avoid duplicate invocations
         await prefs.remove('pending_task_navigation');
         
-        // الانتظار قليلاً لضمان تهيئة التطبيق بالكامل
+        // Allow brief initialization pause
         await Future.delayed(const Duration(milliseconds: 500));
         
-        // التحقق من توفر navigatorKey و context
         if (navigatorKey?.currentContext != null) {
           final context = navigatorKey!.currentContext!;
           
-          // التأكد من أن صندوق المهام مفتوح
           if (!Hive.isBoxOpen('tasksBox')) {
             ErrorHandler.logInfo('Tasks box not open, attempting to open...');
             await Hive.openBox<Task>('tasksBox');
           }
           
-          // البحث عن المهمة
           final box = Hive.box<Task>('tasksBox');
           final task = box.get(pendingTaskId);
           
           if (task != null) {
-            // التحقق من أن context لا يزال صالحاً
             if (context.mounted) {
               Navigator.push(
                 context,

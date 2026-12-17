@@ -1,13 +1,14 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import '../l10n/l10n_extension.dart';
 
+/// Modal selector sheet for switching application theme modes (Light, Dark, System).
 class ThemeModeSelector extends StatelessWidget {
   final String currentThemeMode;
   final Function(String) onThemeModeChanged;

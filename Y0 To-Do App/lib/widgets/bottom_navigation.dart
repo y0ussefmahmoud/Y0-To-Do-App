@@ -1,16 +1,21 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../l10n/l10n_extension.dart';
 import '../theme/y0_design_system.dart';
 
-/// 🧭 Bottom Navigation Bar Widget
+/// Floating neo-morphic bottom navigation bar widget.
+/// 
+/// Incorporates:
+/// - Rounded glassmorphic container with backdrop blur.
+/// - Fluid scale and spring animations for active tab selection.
+/// - Localized tabs for Home, Statistics, and Settings.
 class BottomNavigation extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -226,6 +231,7 @@ class _BottomNavigationState extends State<BottomNavigation>
   }
 }
 
+/// Navigation destination item configuration model.
 class NavigationItem {
   final IconData icon;
   final IconData activeIcon;

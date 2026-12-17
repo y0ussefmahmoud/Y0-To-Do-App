@@ -1,18 +1,20 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import '../../l10n/l10n_extension.dart';
 import '../../models/recurrence_rule.dart';
 import '../../theme/y0_design_system.dart';
 
-/// منتقي قاعدة تكرار المهمة (Recurrence Picker Widget)
-///
-/// يعرض خيارات تكرار المهمة: بدون تكرار، يومي، أسبوعي، شهري، مخصص.
+/// Recurrence pattern selection widget.
+/// 
+/// Presents options for configuring repetitive tasks:
+/// - None (one-time task).
+/// - Daily, Weekly, Monthly, and Custom interval rules.
 class RecurrencePicker extends StatelessWidget {
   final RecurrenceRule? selectedRule;
   final void Function(RecurrenceRule?) onChanged;
@@ -62,14 +64,14 @@ class RecurrencePicker extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            // بدون تكرار
+            // No recurrence option
             _RecurrenceChip(
               label: context.l10n.recurrenceNone,
               icon: Icons.remove_circle_outline,
               isSelected: selectedRule == null,
               onTap: () => onChanged(null),
             ),
-            // خيارات التكرار
+            // Preset frequency options
             ...RecurrenceFrequency.values.map((freq) {
               final isSelected = selectedRule?.frequency == freq;
               return _RecurrenceChip(
@@ -83,7 +85,7 @@ class RecurrencePicker extends StatelessWidget {
             }),
           ],
         ),
-        // عرض ملخص التكرار المختار
+        // Active recurrence summary pill
         if (selectedRule != null) ...[
           const SizedBox(height: 10),
           Container(

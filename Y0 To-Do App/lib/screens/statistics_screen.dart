@@ -1,13 +1,12 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../l10n/l10n_extension.dart';
 import '../theme/y0_design_system.dart';
 import '../widgets/bottom_navigation.dart';
 import '../providers/task_provider.dart';
@@ -18,7 +17,14 @@ import '../widgets/statistics/achievement_badges.dart';
 import '../widgets/statistics/archive_summary_card.dart';
 import '../widgets/app_logo.dart';
 
-/// 📊 Y0 To-Do App - Statistics Screen
+/// Productivity and analytics visualization screen.
+/// 
+/// Presents:
+/// - Daily completion progress metrics and rate.
+/// - Task breakdown by priority and category.
+/// - Weekly completion trend charts.
+/// - Achievement milestones and productivity badges.
+/// - Archived task metrics.
 class StatisticsScreen extends ConsumerStatefulWidget {
   const StatisticsScreen({super.key});
 

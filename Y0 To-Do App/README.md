@@ -2,7 +2,7 @@
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.24.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.5.x-0175C2?logo=dart&logoColor=white)
-![Version](https://img.shields.io/badge/Version-1.0.12-66BB6A)
+![Version](https://img.shields.io/badge/Version-1.0.13-66BB6A)
 ![Tests](https://img.shields.io/badge/Tests-100%25%20passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-96%25-brightgreen)
 ![Analyzer](https://img.shields.io/badge/analyzer-0%20errors-brightgreen)
@@ -13,7 +13,28 @@
 
 ---
 
-## 🚀 الجديد في الإصدار v1.0.12 (أحدث إصدار)
+## What's New in v1.0.13 (Latest Release)
+
+### 1. Task Priority Indicator Color Fix
+- **Corrected high-priority color token**: `Y0DesignSystem.priorityHigh` was a faded pink (`0xFFffb4ab`, Material errorContainer tone) and has been updated to solid red (`0xFFD32F2F`, matching `Colors.red.shade700` used by the priority selector in `AddEditTaskScreen`).
+- **Consistent indicators everywhere**: the fix propagates automatically to the priority dot and checkbox ring on `TaskCardWidget`, the priority filter chips in `QuickFilters`, and the priority picker in `NeoMorphicTaskDialog`.
+- **Unchanged semantics**: priority mapping remains `0 = Low (green)`, `1 = Medium (orange)`, `2 = High (red)`.
+
+### 2. Weekly Productivity Chart Data Rendering Fix
+- **Completion-date based grouping**: `WeeklyProductivityChart` now buckets completed tasks by `completedAt` (falling back to `dueDate` for legacy records completed before the timestamp was tracked), instead of only matching `dueDate`.
+- **Tasks without a due date now count**: previously, any completed task with a null `dueDate` could never appear on the chart.
+- **Normalized bar heights**: bar values are scaled relative to the busiest day of the current Sunday-to-Saturday week, replacing the fixed `count * 10` heuristic that kept bars near zero.
+- **Date-only comparisons**: all day comparisons now strip the time component, eliminating timezone/time-of-day mismatches.
+
+### 3. Full Audit and Zero Schema Changes
+- **Backward compatibility 100%**: no `@HiveType`, `@HiveField`, or field-index changes were made to any Hive model. Existing encrypted local databases load, decrypt, and update seamlessly without migration.
+- **Static analysis clean**: `flutter analyze lib` reports 0 errors and 0 warnings.
+- **Automated tests**: `flutter test` passes at 100%, including the updated `v1.0.13` version badge assertion.
+- **Version strings synchronized**: `pubspec.yaml` (`1.0.13+1`), `main.dart` startup log, `settings_screen.dart` fallback, `editorial_hero_header.dart`, `backup_service.dart` export metadata, `app_logo.dart` brand badge, and both `.arb` localization files.
+
+---
+
+## 🚀 الجديد في الإصدار v1.0.12 (إصدار سابق)
 
 ### 🎨 1. إصلاح تباين وظهور زر الحفظ في الوضع الفاتح (Light Mode Save Button Visibility Fix)
 - **إصلاح زر الحفظ في شاشة تعديل وإضافة المهام**: معالجة مشكلة تداخل زر "حفظ" (Save) في الوضع الفاتح (Light Mode) عن طريق تطبيق ألوان متباينة مستمدة من هوية التصميم `Y0DesignSystem.primary` مع نص أبيض واضح وخلفية خضراء غنية متناسقة.

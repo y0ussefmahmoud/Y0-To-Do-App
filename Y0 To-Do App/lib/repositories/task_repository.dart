@@ -1,54 +1,29 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:hive/hive.dart';
 
 import '../models/task.dart';
 import '../utils/error_handler.dart';
 
-/// مستودع المهام (Task Repository)
-/// 
-/// يدير جميع عمليات قاعدة البيانات المتعلقة بالمهام
-/// يستخدم Hive كقاعدة بيانات محلية
-/// 
-/// هذا الكلاس يطبق نمط Repository Pattern لفصل منطق البيانات
-/// عن منطق العرض (UI)
-/// 
-/// مثال على الاستخدام:
-/// ```dart
-/// final box = Hive.box<Task>('tasksBox');
-/// final repository = TaskRepository(box);
-/// 
-/// // إضافة مهمة جديدة
-/// await repository.add(newTask);
-/// 
-/// // الحصول على جميع المهام
-/// final tasks = repository.getAll();
-/// ```
+/// Task Repository implementation.
+///
+/// Encapsulates local Hive database CRUD operations for Task entities,
+/// adhering to the Repository pattern to decouple storage mechanics from UI.
 class TaskRepository {
-  /// Constructor يستقبل Hive box للمهام
-  /// 
-  /// [_box] صندوق Hive الذي يحتوي على المهام
+  /// Creates a TaskRepository instance backed by a Hive Box.
   TaskRepository(this._box);
 
-  /// صندوق Hive الخاص بالمهام
+  /// Underlying Hive Box storing Task records.
   final Box<Task> _box;
 
-  /// الحصول على جميع المهام من قاعدة البيانات
-  /// 
-  /// Returns: قائمة بجميع المهام المخزنة
-  /// 
-  /// Throws: [StorageException] في حالة فشل القراءة
-  /// 
-  /// مثال:
-  /// ```dart
-  /// final allTasks = repository.getAll();
-  /// print('عدد المهام: ${allTasks.length}');
-  /// ```
+  /// Retrieves all tasks currently persisted in the box.
+  ///
+  /// Throws [StorageException] if reading fails.
   List<Task> getAll() {
     try {
       return _box.values.toList();
@@ -58,21 +33,10 @@ class TaskRepository {
     }
   }
 
-  /// إضافة مهمة جديدة إلى قاعدة البيانات
-  /// 
-  /// [task] المهمة المراد إضافتها
-  /// 
-  /// يستخدم معرف المهمة (task.id) كمفتاح في Hive
-  /// Throws: [StorageException] في حالة فشل الإضافة
-  /// 
-  /// مثال:
-  /// ```dart
-  /// final newTask = Task(
-  ///   id: uuid.v4(),
-  ///   title: 'مهمة جديدة',
-  /// );
-  /// await repository.add(newTask);
-  /// ```
+  /// Persists a new [task] into storage using task.id as key.
+  ///
+  /// Throws [TaskRepositoryException] if validation fails.
+  /// Throws [StorageException] if database write fails.
   Future<void> add(Task task) async {
     try {
       if (task.id.isEmpty) {
@@ -96,20 +60,10 @@ class TaskRepository {
     }
   }
 
-  /// تحديث مهمة موجودة في قاعدة البيانات
-  /// 
-  /// [task] المهمة المراد تحديثها (يجب أن تحتوي على نفس الـ id)
-  /// 
-  /// إذا كانت المهمة غير موجودة، سيتم إضافتها
-  /// Throws: [StorageException] في حالة فشل التحديث
-  /// 
-  /// مثال:
-  /// ```dart
-  /// final updatedTask = existingTask.copyWith(
-  ///   title: 'عنوان محدث',
-  /// );
-  /// await repository.update(updatedTask);
-  /// ```
+  /// Updates an existing [task] in storage matching task.id.
+  ///
+  /// Throws [TaskNotFoundException] if the task does not exist.
+  /// Throws [StorageException] if write operation fails.
   Future<void> update(Task task) async {
     try {
       if (task.id.isEmpty) {
@@ -120,7 +74,6 @@ class TaskRepository {
         throw TaskRepositoryException('Task title cannot be empty');
       }
       
-      // التحقق من وجود المهمة
       final existingTask = _box.get(task.id);
       if (existingTask == null) {
         throw TaskNotFoundException(task.id);
@@ -139,24 +92,16 @@ class TaskRepository {
     }
   }
 
-  /// حذف مهمة من قاعدة البيانات
-  /// 
-  /// [id] معرف المهمة المراد حذفها
-  /// 
-  /// Throws: [TaskNotFoundException] إذا كانت المهمة غير موجودة
-  /// Throws: [StorageException] في حالة فشل الحذف
-  /// 
-  /// مثال:
-  /// ```dart
-  /// await repository.delete('task-id-123');
-  /// ```
+  /// Deletes a task from storage matching [id].
+  ///
+  /// Throws [TaskNotFoundException] if task does not exist.
+  /// Throws [StorageException] if deletion fails.
   Future<void> delete(String id) async {
     try {
       if (id.isEmpty) {
         throw TaskRepositoryException('Task ID cannot be empty');
       }
       
-      // التحقق من وجود المهمة
       final existingTask = _box.get(id);
       if (existingTask == null) {
         throw TaskNotFoundException(id);
@@ -175,18 +120,9 @@ class TaskRepository {
     }
   }
 
-  /// تبديل حالة إنجاز المهمة (مكتملة/غير مكتملة)
-  /// 
-  /// [id] معرف المهمة المراد تبديل حالتها
-  /// 
-  /// Throws: [TaskNotFoundException] إذا كانت المهمة غير موجودة
-  /// Throws: [StorageException] في حالة فشل التحديث
-  /// 
-  /// مثال:
-  /// ```dart
-  /// // تحويل المهمة من غير مكتملة إلى مكتملة أو العكس
-  /// await repository.toggleDone('task-id-123');
-  /// ```
+  /// Toggles the completion status (isDone) for a task matching [id].
+  ///
+  /// Sets completedAt timestamp when marked done, or clears it when undone.
   Future<void> toggleDone(String id) async {
     try {
       if (id.isEmpty) {

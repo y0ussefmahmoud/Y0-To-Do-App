@@ -1,99 +1,61 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'dart:math';
 import '../models/task.dart';
 import '../models/task_category.dart';
 
-/// خدمة الذكاء الاصطناعي (AI Service)
+/// Natural Language Processing (NLP) and Artificial Intelligence service.
 /// 
-/// توفر وظائف NLP (Natural Language Processing) لتحليل المهام:
-/// - استخراج الأولوية من النص
-/// - استخراج التاريخ من النص
-/// - تقدير مدة المهمة
-/// - اقتراح الفئة
-/// - توليد اقتراحات ذكية
-/// - تحليل الإنتاجية
-/// 
-/// يستخدم Singleton Pattern لضمان instance واحد فقط
+/// Provides local NLP task extraction and heuristic analysis:
+/// - Priority extraction from text patterns (Arabic and English)
+/// - Date and time parsing from natural phrases
+/// - Task duration estimation
+/// - Category recommendation
+/// - Smart task suggestions based on time of day
+/// - Productivity analytics
 class AIService {
   static final AIService _instance = AIService._internal();
   
-  /// Factory constructor يرجع نفس الـ instance
   factory AIService() => _instance;
   
-  /// Private constructor لل Singleton
   AIService._internal();
 
-  /// Cache للاقتراحات الذكية
-  /// المفتاح: ساعة الحالية (0-23)
-  /// القيمة: قائمة الاقتراحات
+  /// In-memory cache for contextual suggestions indexed by hour (0-23).
   final Map<String, List<String>> _suggestionsCache = {};
   
-  /// وقت آخر تحديث للـ Cache
   DateTime? _lastCacheTime;
-  
-  /// مدة صلاحية الـ Cache (ساعة واحدة)
   static const _cacheDuration = Duration(hours: 1);
 
-  /// تحليل نص المهمة باستخدام NLP
-  /// 
-  /// [text] نص المهمة المراد تحليله
-  /// 
-  /// Returns: [TaskAnalysis] يحتوي على:
-  /// - الأولوية (0-2)
-  /// - تاريخ الاستحقاق
-  /// - المدة المقدرة (بالدقائق)
-  /// - الفئة المقترحة
-  /// 
-  /// مثال:
-  /// ```dart
-  /// final analysis = AIService().analyzeTaskText('اجتماع مهم غداً');
-  /// print('الأولوية: ${analysis.priority}'); // 2 (عالية)
-  /// ```
+  /// Performs NLP parsing on [text] to extract metadata and recommendations.
   TaskAnalysis analyzeTaskText(String text) {
     final analysis = TaskAnalysis();
     final lowerText = text.toLowerCase();
     
-    // استخراج الأولوية
     analysis.priority = _extractPriority(lowerText);
-    
-    // استخراج التاريخ
     analysis.dueDate = _extractDate(lowerText);
-    
-    // تقدير الوقت المطلوب
     analysis.estimatedDuration = _estimateDuration(lowerText);
-    
-    // اقتراح الفئة
     analysis.suggestedCategory = _suggestCategory(lowerText);
     
     return analysis;
   }
 
-  /// استخراج الأولوية من النص
-  ///
-  /// يبحث عن كلمات مفتاحية تدل على الأولوية
-  ///
-  /// [text] النص بأحرف صغيرة
-  /// Returns: 0 (منخفضة), 1 (متوسطة), 2 (عالية)
+  /// Extracts priority score (0: Low, 1: Medium, 2: High) from text patterns.
   int _extractPriority(String text) {
-    // كلمات عربية وإنجليزية للأولوية العالية
     final urgentWords = [
       'عاجل', 'مهم جداً', 'مهم جدا', 'مهم', 'ضروري', 'فوري', 'أسرع',
       'بسرعة', 'اسرع', 'حتمي', 'لا يتأخر',
       'urgent', 'important', 'critical', 'asap', 'immediately',
       'must', 'deadline', 'priority',
     ];
-    // كلمات للأولوية المتوسطة
     final mediumWords = [
       'متوسط', 'عادي', 'اجتماع', 'meeting', 'مراجعة', 'review',
       'medium', 'normal', 'soon',
     ];
-    // كلمات للأولوية المنخفضة
     final lowWords = [
       'بسيط', 'سهل', 'لاحقاً', 'لاحقا', 'مش مهم',
       'low', 'simple', 'easy', 'later', 'whenever',
@@ -111,22 +73,17 @@ class AIService {
       if (text.contains(word)) return 0;
     }
 
-    // تحليل طول النص
+    // Text length heuristic
     if (text.length > 50) return 1;
 
     return 0; // Default low priority
   }
 
-  /// استخراج الوقت من النص
-  ///
-  /// يتعرف على تعبيرات الوقت العربية والإنجليزية مثل:
-  /// - "at 5pm", "at 3:30pm", "at 14:00"
-  /// - "الساعة 5 مساءً", "الساعة 9:30 صباحاً"
-  ///
-  /// [text] النص بأحرف صغيرة
-  /// Returns: Record يحتوي على hour و minute، أو null إذا لم يتم التعرف
+  /// Extracts specific time from text.
+  /// 
+  /// Recognizes Arabic and English 12h/24h time expressions.
   ({int hour, int minute})? _extractTime(String text) {
-    // الأنماط الإنجليزية: "at 5pm", "at 5:30pm", "at 5 pm"
+    // English 12h patterns: "at 5pm", "at 5:30pm", "at 5 pm"
     final enTime12 = RegExp(
       r'at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)',
       caseSensitive: false,
@@ -141,7 +98,7 @@ class AIService {
       return (hour: hour, minute: minute);
     }
 
-    // 24h: "at 14:30", "at 9:00"
+    // English 24h patterns: "at 14:30", "at 9:00"
     final en24 = RegExp(r'at\s+(\d{1,2}):(\d{2})');
     final en24Match = en24.firstMatch(text);
     if (en24Match != null) {
@@ -150,7 +107,7 @@ class AIService {
       if (hour < 24 && minute < 60) return (hour: hour, minute: minute);
     }
 
-    // الأنماط العربية: "الساعة 5 مساءً", "الساعة 9:30 صباحاً"
+    // Arabic patterns: "الساعة 5 مساءً", "الساعة 9:30 صباحاً"
     final arTime = RegExp(
       r'الساعة\s+(\d{1,2})(?::(\d{2}))?\s*(مساءً|مساء|صباحاً|صباح|ليلاً|ليل|ظهراً|ظهر)?',
     );
@@ -169,19 +126,12 @@ class AIService {
     return null;
   }
 
-  /// استخراج التاريخ (والوقت إن ذُكر) من النص
-  ///
-  /// يتعرف على كلمات مثل: غداً، بعد غد، الأسبوع القادم
-  /// وأيضاً يتعرف على التواريخ بصيغة DD/MM
-  /// ويدمج الوقت المستخرج تلقائياً في DateTime المُرجعة
-  ///
-  /// [text] النص بأحرف صغيرة
-  /// Returns: DateTime إذا تم التعرف على تاريخ، null إذا لم يتم
+  /// Extracts date and merged time from input text.
   DateTime? _extractDate(String text) {
     final now = DateTime.now();
     DateTime? date;
 
-    // كلمات التاريخ العربية والإنجليزية
+    // Relative day patterns in Arabic and English
     if (text.contains('غداً') || text.contains('غدا') || text.contains('tomorrow')) {
       date = now.add(const Duration(days: 1));
     } else if (text.contains('بعد غد') || text.contains('day after tomorrow')) {
@@ -193,7 +143,7 @@ class AIService {
     } else if (text.contains('اليوم') || text.contains('today')) {
       date = now;
     } else {
-      // البحث عن أرقام التواريخ DD/MM أو DD-MM
+      // Regex for numeric dates DD/MM or DD-MM
       final dateRegex = RegExp(r'(\d{1,2})[\/\-](\d{1,2})');
       final match = dateRegex.firstMatch(text);
       if (match != null) {
@@ -205,7 +155,7 @@ class AIService {
 
     if (date == null) return null;
 
-    // دمج الوقت المستخرج إن وُجد
+    // Merge extracted time if present
     final time = _extractTime(text);
     if (time != null) {
       return DateTime(date.year, date.month, date.day, time.hour, time.minute);
@@ -214,44 +164,30 @@ class AIService {
     return DateTime(date.year, date.month, date.day);
   }
 
-  /// تقدير مدة المهمة بالدقائق
-  /// 
-  /// يعتمد على كلمات مفتاحية وطول النص
-  /// 
-  /// [text] النص بأحرف صغيرة
-  /// Returns: المدة المقدرة بالدقائق (15-240)
+  /// Estimates expected task duration in minutes.
   int _estimateDuration(String text) {
-    // كلمات تدل على مدة قصيرة (دقائق)
     final quickWords = ['سريع', 'بسيط', 'quick', 'simple', 'call', 'مكالمة'];
-    // كلمات تدل على مدة متوسطة (ساعات)
     final mediumWords = ['اجتماع', 'meeting', 'مراجعة', 'review', 'تقرير', 'report'];
-    // كلمات تدل على مدة طويلة (أيام)
     final longWords = ['مشروع', 'project', 'تطوير', 'development', 'دراسة', 'study'];
     
     for (String word in quickWords) {
-      if (text.contains(word)) return 15; // 15 minutes
+      if (text.contains(word)) return 15;
     }
     
     for (String word in mediumWords) {
-      if (text.contains(word)) return 60; // 1 hour
+      if (text.contains(word)) return 60;
     }
     
     for (String word in longWords) {
-      if (text.contains(word)) return 240; // 4 hours
+      if (text.contains(word)) return 240;
     }
     
-    // تقدير بناءً على طول النص
     if (text.length < 20) return 15;
     if (text.length < 50) return 30;
     return 60;
   }
 
-  /// اقتراح فئة للمهمة
-  /// 
-  /// يبحث عن كلمات مفتاحية لتحديد الفئة
-  /// 
-  /// [text] النص بأحرف صغيرة
-  /// Returns: الفئة (work, personal, study, health, general)
+  /// Suggests a category based on keyword analysis.
   String _suggestCategory(String text) {
     final workWords = ['عمل', 'مكتب', 'اجتماع', 'مشروع', 'تقرير', 'work', 'office', 'meeting', 'project', 'report'];
     final personalWords = ['شخصي', 'منزل', 'عائلة', 'تسوق', 'personal', 'home', 'family', 'shopping'];
@@ -277,47 +213,27 @@ class AIService {
     return 'general';
   }
 
-  /// توليد اقتراحات ذكية للمهام
-  /// 
-  /// يعتمد على الوقت الحالي واليوم لتوليد اقتراحات مناسبة
-  /// يستخدم Cache لتحسين الأداء وتقليل الحسابات المتكررة
-  /// 
-  /// [recentTasks] قائمة بالمهام الأخيرة (غير مستخدمة حالياً)
-  /// Returns: قائمة بأفضل 3 اقتراحات
-  /// 
-  /// مثال:
-  /// ```dart
-  /// final suggestions = AIService().getSmartSuggestions([]);
-  /// // في الصباح: ['مراجعة الإيميلات', 'تحضير خطة اليوم', ...]
-  /// ```
+  /// Generates contextual smart task suggestions based on time of day.
   List<String> getSmartSuggestions(List<String> recentTasks) {
     final now = DateTime.now();
     final cacheKey = '${now.hour}';
     
-    // التحقق من وجود Cache صالح
     if (_isCacheValid() && _suggestionsCache.containsKey(cacheKey)) {
       return _suggestionsCache[cacheKey]!;
     }
     
-    // توليد اقتراحات جديدة
     final suggestions = _generateSuggestions(now);
-    
-    // حفظ في الـ Cache
     _suggestionsCache[cacheKey] = suggestions;
     _lastCacheTime = now;
     
     return suggestions;
   }
 
-  /// توليد الاقتراحات الفعلية
-  /// 
-  /// [now] الوقت الحالي
-  /// Returns: قائمة بالاقتراحات
+  /// Generates heuristic suggestion list based on current hour and weekday.
   List<String> _generateSuggestions(DateTime now) {
     final suggestions = <String>[];
     final hour = now.hour;
     
-    // اقتراحات حسب الوقت
     if (hour >= 6 && hour < 12) {
       suggestions.addAll([
         'مراجعة الإيميلات',
@@ -338,7 +254,6 @@ class AIService {
       ]);
     }
     
-    // اقتراحات حسب اليوم
     final weekday = now.weekday;
     if (weekday == DateTime.monday) {
       suggestions.add('تخطيط الأسبوع');
@@ -349,45 +264,30 @@ class AIService {
     return suggestions.take(3).toList();
   }
 
-  /// التحقق من صلاحية الـ Cache
-  /// 
-  /// Returns: true إذا كان الـ Cache صالحاً
+  /// Validates the suggestion cache expiration.
   bool _isCacheValid() {
     if (_lastCacheTime == null) return false;
-    
     final now = DateTime.now();
     return now.difference(_lastCacheTime!) < _cacheDuration;
   }
 
-  /// مسح الـ Cache يدوياً
-  /// 
-  /// تستخدم لتحديث الاقتراحات فوراً
+  /// Manually clears cached suggestions.
   void clearCache() {
     _suggestionsCache.clear();
     _lastCacheTime = null;
   }
 
-  /// تحليل الإنتاجية بناءً على المهام المكتملة
-  /// 
-  /// يحسب نقاط الإنتاجية ويحدد أفضل وقت للعمل
-  /// ويقدم اقتراحات للتحسين
-  /// 
-  /// [completedTasks] قائمة بالمهام المكتملة مع تاريخ completedAt
-  /// Returns: [ProductivityAnalysis] يحتوي على:
-  /// - نقاط الإنتاجية (0-100)
-  /// - أفضل وقت للعمل
-  /// - اقتراحات التحسين
+  /// Analyzes productivity metrics from completed tasks history.
   ProductivityAnalysis analyzeProductivity(List<Map<String, dynamic>> completedTasks) {
     final analysis = ProductivityAnalysis();
     
     if (completedTasks.isEmpty) {
       analysis.score = 0;
-      analysis.bestTimeToWork = 'الصباح';
-      analysis.suggestions = ['ابدأ بإضافة بعض المهام!'];
+      analysis.bestTimeToWork = 'Morning';
+      analysis.suggestions = ['Start by adding your first tasks!'];
       return analysis;
     }
     
-    // حساب نقاط الإنتاجية
     final totalTasks = completedTasks.length;
     final now = DateTime.now();
     final completedToday = completedTasks.where((task) {
@@ -397,7 +297,6 @@ class AIService {
     
     analysis.score = ((completedToday / max(totalTasks * 0.1, 1)) * 100).clamp(0, 100).round();
     
-    // تحليل أفضل وقت للعمل
     final hourCounts = <int, int>{};
     for (final task in completedTasks) {
       final hour = DateTime.parse(task['completedAt']).hour;
@@ -407,76 +306,61 @@ class AIService {
     if (hourCounts.isNotEmpty) {
       final bestHour = hourCounts.entries.reduce((a, b) => a.value > b.value ? a : b).key;
       if (bestHour >= 6 && bestHour < 12) {
-        analysis.bestTimeToWork = 'الصباح';
+        analysis.bestTimeToWork = 'Morning';
       } else if (bestHour >= 12 && bestHour < 17) {
-        analysis.bestTimeToWork = 'بعد الظهر';
+        analysis.bestTimeToWork = 'Afternoon';
       } else {
-        analysis.bestTimeToWork = 'المساء';
+        analysis.bestTimeToWork = 'Evening';
       }
     }
     
-    // اقتراحات التحسين
     analysis.suggestions = _generateImprovementSuggestions(analysis.score);
     
     return analysis;
   }
 
-  /// توليد اقتراحات لتحسين الإنتاجية
-  /// 
-  /// [score] نقاط الإنتاجية (0-100)
-  /// Returns: قائمة بالاقتراحات المناسبة
+  /// Generates actionable improvement tips corresponding to productivity score.
   List<String> _generateImprovementSuggestions(int score) {
     if (score >= 80) {
       return [
-        'أداء ممتاز! استمر على هذا المنوال',
-        'جرب تحدي نفسك بمهام أكثر تعقيداً',
-        'شارك خبرتك مع الآخرين',
+        'Excellent work! Keep maintaining your pace.',
+        'Challenge yourself with more complex tasks.',
+        'Share your organization tips with teammates.',
       ];
     } else if (score >= 60) {
       return [
-        'أداء جيد! يمكنك تحسينه أكثر',
-        'حاول تقسيم المهام الكبيرة لأجزاء صغيرة',
-        'خصص وقتاً محدداً لكل مهمة',
+        'Good performance! Room for further efficiency.',
+        'Break down larger tasks into smaller sub-tasks.',
+        'Allocate designated focus blocks for each task.',
       ];
     } else if (score >= 40) {
       return [
-        'تحتاج لتحسين التركيز',
-        'ابدأ بالمهام السهلة لبناء الزخم',
-        'استخدم تقنية البومودورو',
+        'Focus improvement needed.',
+        'Start with easy tasks to build momentum.',
+        'Try using the Pomodoro technique.',
       ];
     } else {
       return [
-        'ابدأ بخطوات صغيرة',
-        'ضع أهدافاً واقعية',
-        'احتفل بالإنجازات الصغيرة',
+        'Start with small, manageable steps.',
+        'Set realistic daily goals.',
+        'Celebrate small accomplishments.',
       ];
     }
   }
   
-  /// توليد اقتراحات بحث ذكية
-  /// 
-  /// يحلل المهام الموجودة لاستخراج كلمات مفتاحية شائعة
-  /// ويقترح عمليات بحث بناءً على التصنيفات والأولويات
-  /// 
-  /// [tasks] قائمة المهام لتحليلها
-  /// Returns: قائمة بالاقتراحات (5-7 اقتراحات)
+  /// Generates smart search suggestions derived from existing tasks.
   Future<List<String>> generateSearchSuggestions(List<Task> tasks) async {
     final suggestions = <String>[];
     final now = DateTime.now();
     
-    // تحليل المهام لاستخراج أنماط شائعة
     final categories = <String, int>{};
     final priorities = <int, int>{};
     final keywords = <String, int>{};
     
     for (final task in tasks) {
-      // تحليل التصنيفات
       categories[task.safeCategory.displayName] = (categories[task.safeCategory.displayName] ?? 0) + 1;
-      
-      // تحليل الأولويات
       priorities[task.priority] = (priorities[task.priority] ?? 0) + 1;
       
-      // استخراج كلمات مفتاحية من العناوين
       final words = task.title.toLowerCase().split(' ');
       for (final word in words) {
         if (word.length > 3) {
@@ -485,30 +369,26 @@ class AIService {
       }
     }
     
-    // اقتراحات بناءً على الوقت والتاريخ
     suggestions.addAll([
-      'مهام اليوم',
-      'مهام الغد',
-      'مهام هذا الأسبوع',
+      'Today Tasks',
+      'Tomorrow Tasks',
+      'This Week Tasks',
     ]);
     
-    // اقتراحات بناءً on الأولويات
     if (priorities[2] != null && priorities[2]! > 0) {
-      suggestions.add('مهام عالية الأولوية');
+      suggestions.add('High Priority Tasks');
     }
     if (priorities[0] != null && priorities[0]! > 0) {
-      suggestions.add('مهام منخفضة الأولوية');
+      suggestions.add('Low Priority Tasks');
     }
     
-    // اقتراحات بناءً على التصنيفات الأكثر شيوعاً
     final sortedCategories = categories.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     
     for (int i = 0; i < min(2, sortedCategories.length); i++) {
-      suggestions.add('مهام ${sortedCategories[i].key}');
+      suggestions.add('${sortedCategories[i].key} Tasks');
     }
     
-    // اقتراحات بناءً على المهام المتأخرة
     final overdueTasks = tasks.where((task) {
       if (task.dueDate != null) {
         return task.dueDate!.isBefore(now) && !task.isDone;
@@ -517,10 +397,9 @@ class AIService {
     }).length;
     
     if (overdueTasks > 0) {
-      suggestions.add('مهام متأخرة');
+      suggestions.add('Overdue Tasks');
     }
     
-    // اقتراحات بناءً على الكلمات المفتاحية الشائعة
     final sortedKeywords = keywords.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     
@@ -533,44 +412,34 @@ class AIService {
     return suggestions.take(7).toList();
   }
   
-  /// ترتيب نتائج البحث حسب الأهمية
-  /// 
-  /// يرتب النتائج بناءً على:
-  /// - الأولوية
-  /// - التاريخ (المهام القادمة أولاً)
-  /// - درجة التطابق
-  /// 
-  /// [tasks] قائمة المهام المرتبة
-  /// [query] نص البحث
-  /// Returns: قائمة المهام مرتبة حسب الأهمية
+  /// Ranks search results according to priority, due date, and string match score.
   Future<List<Task>> rankSearchResults(List<Task> tasks, String query) async {
     if (tasks.isEmpty) return tasks;
     
     final queryLower = query.toLowerCase();
     final now = DateTime.now();
     
-    // حساب درجة لكل مهمة
     final scoredTasks = tasks.map((task) {
       double score = 0.0;
       
-      // درجة الأولوية (0-40 نقطة)
-      score += task.priority * 20; // عالية الأولوية = 40، متوسطة = 20، منخفضة = 0
+      // Priority weight (0-40)
+      score += task.priority * 20;
       
-      // درجة التاريخ (0-30 نقطة)
+      // Due date weight (0-30)
       if (task.dueDate != null) {
         final daysUntilDue = task.dueDate!.difference(now).inDays;
         if (daysUntilDue < 0) {
-          score += 30; // مهام متأخرة
+          score += 30; // Overdue tasks prioritized
         } else if (daysUntilDue == 0) {
-          score += 25; // مهام اليوم
+          score += 25; // Due today
         } else if (daysUntilDue <= 3) {
-          score += 20; // مهام قريبة
+          score += 20; // Due soon
         } else if (daysUntilDue <= 7) {
-          score += 10; // مهام هذا الأسبوع
+          score += 10; // Due this week
         }
       }
       
-      // درجة التطابق (0-30 نقطة)
+      // Match weight (0-30)
       final titleMatch = _calculateMatchScore(task.title.toLowerCase(), queryLower);
       final noteMatch = task.note != null 
           ? _calculateMatchScore(task.note!.toLowerCase(), queryLower)
@@ -579,7 +448,7 @@ class AIService {
       
       score += (titleMatch * 0.6 + noteMatch * 0.3 + categoryMatch * 0.1) * 30;
       
-      // مكافأة للمهام غير المكتملة
+      // Active tasks bonus
       if (!task.isDone) {
         score += 5;
       }
@@ -587,28 +456,19 @@ class AIService {
       return MapEntry(task, score);
     }).toList();
     
-    // ترتيب تنازلي حسب النقاط
     scoredTasks.sort((a, b) => b.value.compareTo(a.value));
     
     return scoredTasks.map((entry) => entry.key).toList();
   }
   
-  /// حساب درجة التطابق بين نصين
-  /// 
-  /// [text] النص المراد البحث فيه
-  /// [query] نص البحث
-  /// Returns: درجة التطابق (0.0 - 1.0)
+  /// Computes string similarity score between target [text] and search [query] (0.0 to 1.0).
   double _calculateMatchScore(String text, String query) {
     if (query.isEmpty) return 0.0;
     if (text.isEmpty) return 0.0;
     
-    // تطابق تام
     if (text == query) return 1.0;
-    
-    // تطابق كامل للكلمة
     if (text.contains(query)) return 0.8;
     
-    // تطابق جزئي للكلمات
     final queryWords = query.split(' ');
     final textWords = text.split(' ');
     
@@ -626,33 +486,29 @@ class AIService {
   }
 }
 
-/// نموذج بيانات تحليل المهمة
-/// 
-/// يحتوي على نتائج تحليل NLP للمهمة
+/// Results data model for NLP task text analysis.
 class TaskAnalysis {
-  /// الأولوية المستخرجة (0-2)
+  /// Extracted priority level (0: Low, 1: Medium, 2: High).
   int priority = 0;
   
-  /// تاريخ الاستحقاق المستخرج
+  /// Parsed scheduled due date and time.
   DateTime? dueDate;
   
-  /// المدة المقدرة بالدقائق
+  /// Estimated task duration in minutes.
   int estimatedDuration = 30;
   
-  /// الفئة المقترحة
-  String suggestedCategory = 'عام';
+  /// Recommended category identifier.
+  String suggestedCategory = 'general';
 }
 
-/// نموذج بيانات تحليل الإنتاجية
-/// 
-/// يحتوي على نتائج تحليل أداء المستخدم
+/// Productivity insights and metrics data model.
 class ProductivityAnalysis {
-  /// نقاط الإنتاجية (0-100)
+  /// Productivity rating score (0-100).
   int score = 0;
   
-  /// أفضل وقت للعمل (الصباح، بعد الظهر، المساء)
-  String bestTimeToWork = 'الصباح';
+  /// Recommended time of day for focus work.
+  String bestTimeToWork = 'Morning';
   
-  /// قائمة بالاقتراحات لتحسين الإنتاجية
+  /// Practical recommendations to improve workflow.
   List<String> suggestions = [];
 }

@@ -25,17 +25,33 @@ class WeeklyProductivityChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final startOfWeek = now.subtract(Duration(days: now.weekday % 7));
-    final weeklyData = List.generate(7, (index) {
+    final today = DateTime(now.year, now.month, now.day);
+    // Week runs Sunday -> Saturday (weekday: Mon=1 ... Sun=7, so Sunday maps to 0 days back).
+    final startOfWeek = today.subtract(Duration(days: now.weekday % 7));
+
+    // Count tasks completed on each day of the current week.
+    // Completion date is `completedAt` when available, falling back to `dueDate`
+    // for legacy records completed before the timestamp was tracked.
+    final dailyCounts = List.generate(7, (index) {
       final day = startOfWeek.add(Duration(days: index));
-      final dayTasks = tasks.where((task) =>
-        task.dueDate != null &&
-        DateTime(task.dueDate!.year, task.dueDate!.month, task.dueDate!.day)
-            .isAtSameMomentAs(DateTime(day.year, day.month, day.day)) &&
-        task.isDone
-      ).length;
-      return (dayTasks * 10).clamp(0, 100).toDouble();
+      return tasks.where((task) {
+        if (!task.isDone) return false;
+        final completionDate = task.completedAt ?? task.dueDate;
+        if (completionDate == null) return false;
+        final completedDay = DateTime(
+          completionDate.year,
+          completionDate.month,
+          completionDate.day,
+        );
+        return completedDay.isAtSameMomentAs(day);
+      }).length;
     });
+
+    // Normalize bar heights relative to the busiest day of the week.
+    final maxCount = dailyCounts.reduce((a, b) => a > b ? a : b);
+    final weeklyData = dailyCounts
+        .map((count) => maxCount > 0 ? (count / maxCount) * 100 : 0.0)
+        .toList();
 
     final locale = Localizations.localeOf(context).languageCode;
     final weekDayLabels = List.generate(7, (index) {

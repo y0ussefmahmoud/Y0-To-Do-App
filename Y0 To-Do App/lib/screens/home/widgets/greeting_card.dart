@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +13,10 @@ import '../../../theme/y0_design_system.dart';
 import '../../../widgets/neo_morphic_card.dart';
 import '../../../providers/settings_provider.dart';
 
+/// Dynamic welcoming banner widget.
+/// 
+/// Displays personalized username greeting, time-of-day salutation,
+/// and localized current date formatting.
 class GreetingCard extends ConsumerWidget {
   const GreetingCard({super.key});
 

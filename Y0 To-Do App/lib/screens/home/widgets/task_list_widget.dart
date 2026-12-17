@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +13,12 @@ import '../../../widgets/neo_morphic_card.dart';
 import '../../../providers/task_provider.dart';
 import 'task_card_widget.dart';
 
-/// قائمة المهام مع دعم السحب والإفلات (Drag-and-Drop Reordering)
+/// Virtualized task list sliver supporting manual drag-and-drop reordering.
+/// 
+/// Automatically switches between:
+/// - Empty state view when task count is zero.
+/// - [SliverReorderableList] when viewing default un-filtered tasks (persisting sortOrder).
+/// - [SliverList.builder] when active query or category filters are applied.
 class TaskListWidget extends ConsumerWidget {
   const TaskListWidget({super.key});
 

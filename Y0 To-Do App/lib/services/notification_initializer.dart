@@ -1,36 +1,34 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:permission_handler/permission_handler.dart';
 import '../utils/error_handler.dart';
 
-/// مُهيئ الإشعارات
+/// Notification Initializer component.
 /// 
-/// مسؤول عن تهيئة خدمة الإشعارات وإنشاء القنوات
-/// يفصل منطق التهيئة عن منطق الجدولة والمعالجة
+/// Manages system permission requests, timezone setup, and Android/iOS
+/// platform channel registrations for local notifications.
 class NotificationInitializer {
-  /// محرك الإشعارات المحلية
+  /// The underlying local notifications plugin instance.
   final FlutterLocalNotificationsPlugin _plugin;
 
-  /// هل تم تهيئة المُهيئ؟
+  /// Tracks initialization status.
   bool _isInitialized = false;
 
-  /// معالج النقر على الإشعارات
+  /// Notification tap callback handler.
   final Function(NotificationResponse)? onNotificationTap;
 
   NotificationInitializer(this._plugin, {this.onNotificationTap});
 
-  /// تهيئة خدمة الإشعارات
+  /// Initializes notification services, permissions, and platform-specific channels.
   /// 
-  /// تطلب الأذونات اللازمة وتهيئ الإعدادات
-  /// 
-  /// Returns: true إذا نجحت التهيئة، false إذا فشلت
+  /// Returns `true` if initialization succeeded, otherwise `false`.
   Future<bool> initialize() async {
     if (_isInitialized) {
       return true;
@@ -39,7 +37,7 @@ class NotificationInitializer {
     ErrorHandler.logInfo('Starting notification service initialization...');
 
     try {
-      // طلب أذونات الإشعارات
+      // Request runtime notification permissions
       ErrorHandler.logInfo('Requesting notification permissions...');
       final notificationPermission = await Permission.notification.request();
       if (notificationPermission.isDenied) {
@@ -52,7 +50,7 @@ class NotificationInitializer {
         ErrorHandler.logSuccess('Notification permission granted successfully');
       }
 
-      // تهيئة timezone
+      // Initialize timezone database
       ErrorHandler.logInfo('Initializing timezone...');
       try {
         tz.initializeTimeZones();
@@ -62,7 +60,7 @@ class NotificationInitializer {
         return false;
       }
 
-      // إعدادات Android
+      // Configure Android platform settings
       ErrorHandler.logInfo('Initializing Android settings...');
       AndroidInitializationSettings? androidInitializationSettings;
       try {
@@ -75,7 +73,7 @@ class NotificationInitializer {
         return false;
       }
 
-      // إعدادات iOS
+      // Configure iOS platform settings
       ErrorHandler.logInfo('Initializing iOS settings...');
       DarwinInitializationSettings? darwinInitializationSettings;
       try {
@@ -89,14 +87,14 @@ class NotificationInitializer {
         ErrorHandler.handleError(e, null, context: 'NotificationInitializer.iosSettings');
       }
 
-      // إعدادات التهيئة
+      // Combine platform initialization settings
       ErrorHandler.logInfo('Applying initialization settings...');
       final initializationSettings = InitializationSettings(
         android: androidInitializationSettings,
         iOS: darwinInitializationSettings,
       );
 
-      // تهيئة الـ plugin
+      // Initialize Flutter Local Notifications plugin
       ErrorHandler.logInfo('Initializing Flutter Local Notifications Plugin...');
       await _plugin.initialize(
         initializationSettings,
@@ -106,10 +104,10 @@ class NotificationInitializer {
       );
       ErrorHandler.logSuccess('Plugin initialized successfully');
 
-      // إنشاء notification channel لـ Android
+      // Create standard task notification channel for Android
       await _createNotificationChannel();
       
-      // إنشاء notification channel للإشعارات الدقيقة
+      // Create exact-time task notification channel for Android
       await _createExactNotificationChannel();
 
       _isInitialized = true;
@@ -122,7 +120,7 @@ class NotificationInitializer {
     }
   }
 
-  /// إنشاء notification channel العادي
+  /// Creates the primary Android notification channel.
   Future<void> _createNotificationChannel() async {
     try {
       const androidChannel = AndroidNotificationChannel(
@@ -141,11 +139,10 @@ class NotificationInitializer {
       ErrorHandler.logSuccess('Regular notification channel created successfully');
     } catch (e) {
       ErrorHandler.handleError(e, null, context: 'NotificationInitializer._createNotificationChannel');
-      // نستمر بدون channel لكن قد لا تعمل الإشعارات
     }
   }
 
-  /// إنشاء notification channel للإشعارات الدقيقة
+  /// Creates the high-priority exact-time Android notification channel.
   Future<void> _createExactNotificationChannel() async {
     try {
       const exactChannel = AndroidNotificationChannel(
@@ -164,10 +161,9 @@ class NotificationInitializer {
       ErrorHandler.logSuccess('Exact notification channel created successfully');
     } catch (e) {
       ErrorHandler.handleError(e, null, context: 'NotificationInitializer._createExactNotificationChannel');
-      // نستمر بدون channel لكن قد لا تعمل الإشعارات الدقيقة
     }
   }
 
-  /// التحقق مما إذا تم تهيئة المُهيئ
+  /// Indicates whether notification initialization has completed successfully.
   bool get isInitialized => _isInitialized;
 }

@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +16,14 @@ import '../../../providers/task_provider.dart';
 import '../../../services/task_service.dart';
 import '../../add_edit_task_screen.dart';
 
+/// Interactive task list item card widget.
+/// 
+/// Renders:
+/// - Priority-tinted completion checkbox.
+/// - Task title with strike-through styling on completion.
+/// - Contextual badges (exact time, recurrence, subtask progress ratio, tags).
+/// - Linear progress indicator for completed subtasks.
+/// - Inline actions (edit, delete) and priority status dot.
 class TaskCardWidget extends ConsumerWidget {
   final String taskId;
 
@@ -127,7 +135,7 @@ class TaskCardWidget extends ConsumerWidget {
             flex: 5,
             child: Row(
               children: [
-                // مربع الاختيار (Checkbox)
+                // Circular completion checkbox
                 GestureDetector(
                   onTap: () => _toggleTaskCompletion(context, ref, task),
                   child: Container(
@@ -150,7 +158,7 @@ class TaskCardWidget extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: Y0DesignSystem.spacing2),
-                // العنوان والتفاصيل
+                // Title, badges, and progress bar
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,7 +175,7 @@ class TaskCardWidget extends ConsumerWidget {
                               : context.colorScheme.onSurface,
                         ),
                       ),
-                      // شارات: متكررة / مهام فرعية / الوقت المحدد / الوسوم
+                      // Badges: recurring, subtasks, exact time, tags
                       if (task.isRecurring || task.subtasks.isNotEmpty || task.hasTime || task.tags.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Wrap(
@@ -204,7 +212,7 @@ class TaskCardWidget extends ConsumerWidget {
                           ],
                         ),
                       ],
-                      // شريط تقدم المهام الفرعية
+                      // Subtasks progress bar
                       if (task.subtasks.isNotEmpty) ...[
                         const SizedBox(height: 5),
                         ClipRRect(
@@ -227,7 +235,7 @@ class TaskCardWidget extends ConsumerWidget {
               ],
             ),
           ),
-          // نقطة الأولوية والإجراءات
+          // Priority dot and task action buttons
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -276,7 +284,7 @@ class TaskCardWidget extends ConsumerWidget {
   }
 }
 
-/// شارة صغيرة تُعرض على بطاقة المهمة للتكرار والمهام الفرعية
+/// Compact pill chip showing task metadata (subtasks, tags, schedule).
 class _BadgeChip extends StatelessWidget {
   final String label;
   final IconData icon;

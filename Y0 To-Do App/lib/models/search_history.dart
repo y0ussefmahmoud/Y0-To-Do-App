@@ -1,25 +1,32 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:hive/hive.dart';
 
 part 'search_history.g.dart';
 
+/// Historical search query record entity.
+///
+/// Stores previous search terms along with timestamps and result counts.
 @HiveType(typeId: 3)
 class SearchHistory extends HiveObject {
+  /// Unique search history entry identifier.
   @HiveField(0)
   final String id;
   
+  /// Search query term text.
   @HiveField(1)
   final String query;
   
+  /// Timestamp of search execution.
   @HiveField(2)
   final DateTime timestamp;
   
+  /// Number of matching task results at time of search.
   @HiveField(3)
   final int resultCount;
 
@@ -30,6 +37,7 @@ class SearchHistory extends HiveObject {
     required this.resultCount,
   });
 
+  /// Creates a copy of this SearchHistory with optional updated fields.
   SearchHistory copyWith({
     String? id,
     String? query,
@@ -49,7 +57,7 @@ class SearchHistory extends HiveObject {
     return 'SearchHistory(id: $id, query: $query, timestamp: $timestamp, resultCount: $resultCount)';
   }
 
-  /// Convert SearchHistory to JSON for backup
+  /// Serializes SearchHistory to a JSON map.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -59,7 +67,7 @@ class SearchHistory extends HiveObject {
     };
   }
 
-  /// Create SearchHistory from JSON for restore
+  /// Deserializes SearchHistory from a JSON map.
   factory SearchHistory.fromJson(Map<String, dynamic> json) {
     return SearchHistory(
       id: json['id'] as String,

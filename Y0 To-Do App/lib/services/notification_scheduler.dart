@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -12,29 +12,26 @@ import 'package:timezone/timezone.dart' as tz;
 import '../models/task.dart';
 import '../utils/error_handler.dart';
 
-/// مجدول الإشعارات
+/// Notification Scheduler component.
 /// 
-/// مسؤول عن جدولة وإلغاء الإشعارات فقط
-/// يفصل منطق الجدولة عن معالجة الإجراءات والتنقل
+/// Responsible for scheduling, rescheduling, and cancelling local task notifications.
+/// Separates scheduling mechanics from user action routing.
 class NotificationScheduler {
-  /// محرك الإشعارات المحلية
+  /// The underlying local notifications plugin instance.
   final FlutterLocalNotificationsPlugin _plugin;
 
-  /// هل تم تهيئة المجدول؟
+  /// Tracks whether the scheduler has been initialized.
   bool _isInitialized = false;
 
   NotificationScheduler(this._plugin);
 
-  /// تهيئة المجدول
+  /// Initializes the scheduler.
   void initialize() {
     _isInitialized = true;
     ErrorHandler.logInfo('NotificationScheduler initialized');
   }
 
-  /// جدولة إشعار للمهمة
-  /// 
-  /// [task] المهمة المراد جدولة إشعار لها
-  /// [notificationMinutesBefore] عدد الدقائق قبل موعد المهمة
+  /// Schedules a reminder notification for [task] based on [notificationMinutesBefore].
   Future<void> scheduleTaskNotification(Task task, int notificationMinutesBefore) async {
     if (!_isInitialized) {
       ErrorHandler.logWarning('NotificationScheduler not initialized');
@@ -110,9 +107,7 @@ class NotificationScheduler {
     }
   }
 
-  /// جدولة إشعار دقيق الوقت للمهمة
-  /// 
-  /// [task] المهمة المراد جدولة إشعار لها
+  /// Schedules an exact-time notification for [task] at its due date.
   Future<void> scheduleExactTimeNotification(Task task) async {
     if (!_isInitialized) {
       ErrorHandler.logWarning('NotificationScheduler not initialized');
@@ -186,22 +181,20 @@ class NotificationScheduler {
     }
   }
 
-  /// إلغاء إشعار مهمة
-  /// 
-  /// [taskId] معرف المهمة المراد إلغاء إشعارها
+  /// Cancels any scheduled notification associated with [taskId].
   Future<void> cancelTaskNotification(String taskId) async {
     if (!_isInitialized) return;
 
     try {
       await _plugin.cancel(taskId.hashCode & 0x7FFFFFFF);
-      await _plugin.cancel((taskId.hashCode + 2000) & 0x7FFFFFFF); // Cancel exact notification too
+      await _plugin.cancel((taskId.hashCode + 2000) & 0x7FFFFFFF);
       ErrorHandler.logSuccess('Notification cancelled for task: $taskId');
     } catch (e) {
       ErrorHandler.handleError(e, null, context: 'NotificationScheduler.cancelTaskNotification');
     }
   }
 
-  /// إلغاء جميع الإشعارات
+  /// Cancels all pending notifications across the app.
   Future<void> cancelAllNotifications() async {
     if (!_isInitialized) return;
 
@@ -213,10 +206,7 @@ class NotificationScheduler {
     }
   }
 
-  /// إشعار فوري
-  /// 
-  /// [title] عنوان الإشعار
-  /// [body] نص الإشعار
+  /// Dispatches an immediate system notification.
   Future<void> showInstantNotification(String title, String body) async {
     if (!_isInitialized) {
       ErrorHandler.logWarning('NotificationScheduler not initialized');
@@ -255,9 +245,7 @@ class NotificationScheduler {
     }
   }
 
-  /// تأجيل الإشعار لـ 15 دقيقة
-  /// 
-  /// [taskId] معرف المهمة
+  /// Snoozes a task reminder notification by 15 minutes.
   Future<void> snoozeNotification(String taskId) async {
     if (!_isInitialized) return;
 
@@ -297,9 +285,7 @@ class NotificationScheduler {
     }
   }
 
-  /// تأجيل الإشعار إلى صباح الغد (الساعة 9:00 صباحاً)
-  /// 
-  /// [taskId] معرف المهمة
+  /// Snoozes a task reminder notification until 9:00 AM tomorrow.
   Future<void> snoozeTomorrowNotification(String taskId) async {
     if (!_isInitialized) return;
 
@@ -340,7 +326,7 @@ class NotificationScheduler {
     }
   }
 
-  /// الحصول على الإشعارات المجدولة
+  /// Retrieves a list of all pending notification requests.
   Future<List<PendingNotificationRequest>> getPendingNotifications() async {
     if (!_isInitialized) return [];
 

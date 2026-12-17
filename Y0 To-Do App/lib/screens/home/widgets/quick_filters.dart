@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +14,14 @@ import '../../../models/task_filter.dart';
 import '../../../models/task_category.dart';
 import '../../../providers/task_provider.dart';
 
+/// Interactive quick filters bar widget.
+/// 
+/// Provides horizontal scrollable filter pills for:
+/// - Archive, Completed, and Pending statuses.
+/// - Date intervals (Today, This Week, Overdue).
+/// - Priorities (High, Medium, Low).
+/// - Preset categories (Work, Personal, Study, Health, General, etc.).
+/// - Custom task tags (#tag).
 class QuickFilters extends ConsumerWidget {
   const QuickFilters({super.key});
 
@@ -114,9 +122,9 @@ class QuickFilters extends ConsumerWidget {
               _buildStatusFilterButton(context, TaskStatus.pending, currentFilter.status, ref),
               _buildDateFilterButton(context, DateFilter.today, currentFilter.dateFilters, ref),
               _buildDateFilterButton(context, DateFilter.thisWeek, currentFilter.dateFilters, ref),
-              _buildPriorityFilterButton(context, 2, currentFilter.priorities, ref), // عالي
-              _buildPriorityFilterButton(context, 1, currentFilter.priorities, ref), // متوسط
-              _buildPriorityFilterButton(context, 0, currentFilter.priorities, ref), // منخفض
+              _buildPriorityFilterButton(context, 2, currentFilter.priorities, ref), // High priority
+              _buildPriorityFilterButton(context, 1, currentFilter.priorities, ref), // Medium priority
+              _buildPriorityFilterButton(context, 0, currentFilter.priorities, ref), // Low priority
               _buildCategoryFilterButton(context, TaskCategory.work, currentFilter.categories, ref),
               _buildCategoryFilterButton(context, TaskCategory.personal, currentFilter.categories, ref),
               _buildCategoryFilterButton(context, TaskCategory.study, currentFilter.categories, ref),

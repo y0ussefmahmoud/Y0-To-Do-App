@@ -1,27 +1,26 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import '../utils/error_handler.dart';
 
-/// Widget يلتقط الأخطاء في الـ child widgets
+/// Error boundary widget capturing unhandled rendering and child exceptions.
 /// 
-/// يوفر واجهة مستخدم بديلة عند حدوث خطأ
-/// يمنع تعطل التطبيق بالكامل
-/// يوفر خيارات لإعادة المحاولة أو الإبلاغ عن المشكلة
+/// Intercepts component errors and renders a fallback UI rather than
+/// crashing the entire application tree.
 class ErrorBoundary extends StatefulWidget {
-  /// الـ child widget الذي نريد حمايته
+  /// Protected child widget.
   final Widget child;
   
-  /// دالة مخصصة لعرض الخطأ (اختياري)
+  /// Custom fallback view builder callback.
   final Widget Function(Object error, StackTrace? stackTrace)? errorBuilder;
   
-  /// دالة يتم استدعاؤها عند حدوث خطأ (اختياري)
+  /// Notification callback executed on error.
   final void Function(Object error, StackTrace? stackTrace)? onError;
 
   const ErrorBoundary({
@@ -41,7 +40,6 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
 
   @override
   Widget build(BuildContext context) {
-    // إذا كان هناك خطأ، عرض واجهة الخطأ
     if (_error != null) {
       if (widget.errorBuilder != null) {
         return widget.errorBuilder!(_error!, _stackTrace);
@@ -53,11 +51,10 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
       );
     }
 
-    // عرض الـ child مع التفاف error boundary
     return widget.child;
   }
 
-  /// إعادة المحاولة
+  /// Resets error state to attempt reloading the child tree.
   void _retry() {
     setState(() {
       _error = null;
@@ -66,15 +63,10 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
   }
 }
 
-/// Error Widget مخصص يعرض رسالة خطأ واضحة
+/// Convenience wrapper configuring [ErrorBoundary] with centralized error logging.
 class AppErrorWidget extends StatelessWidget {
-  /// الـ child widget
   final Widget child;
-
-  /// دالة مخصصة لعرض الخطأ (اختياري)
   final Widget Function(Object error, StackTrace? stackTrace)? errorBuilder;
-
-  /// دالة يتم استدعاؤها عند حدوث خطأ (اختياري)
   final void Function(Object error, StackTrace? stackTrace)? onError;
 
   const AppErrorWidget({
@@ -96,7 +88,7 @@ class AppErrorWidget extends StatelessWidget {
     );
   }
 
-  /// Builder factory لإنشاء AppErrorWidget
+  /// Factory builder for AppErrorWidget.
   static Widget builder({
     required Widget child,
     Widget Function(Object error, StackTrace? stackTrace)? errorBuilder,
@@ -110,25 +102,12 @@ class AppErrorWidget extends StatelessWidget {
   }
 }
 
-/// واجهة عرض الخطأ للمستخدم
-/// 
-/// تعرض رسالة خطأ واضحة مع أيقونة
-/// توفر زر لإعادة المحاولة
-/// توفر زر للإبلاغ عن المشكلة (اختياري)
+/// User-facing fallback error presentation screen.
 class ErrorView extends StatelessWidget {
-  /// الخطأ الذي حدث
   final Object error;
-  
-  /// Stack trace للخطأ
   final StackTrace? stackTrace;
-  
-  /// دالة إعادة المحاولة
   final VoidCallback? onRetry;
-  
-  /// دالة الإبلاغ عن المشكلة
   final VoidCallback? onReport;
-  
-  /// رسالة خطأ مخصصة
   final String? customMessage;
 
   const ErrorView({
@@ -150,7 +129,6 @@ class ErrorView extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // أيقونة الخطأ مع animation
               Container(
                 width: 120,
                 height: 120,
@@ -167,9 +145,8 @@ class ErrorView extends StatelessWidget {
               
               const SizedBox(height: 32),
               
-              // عنوان الخطأ
               Text(
-                'حدث خطأ ما!',
+                'Something went wrong',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.grey[800],
@@ -179,16 +156,14 @@ class ErrorView extends StatelessWidget {
               
               const SizedBox(height: 16),
               
-              // رسالة الخطأ
               Text(
-                customMessage ?? 'عذراً، حدث خطأ غير متوقع. يمكنك المحاولة مرة أخرى أو الإبلاغ عن المشكلة.',
+                customMessage ?? 'An unexpected error occurred. You can retry or report this issue.',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: Colors.grey[600],
                 ),
                 textAlign: TextAlign.center,
               ),
               
-              // عرض تفاصيل الخطأ المبسطة في release mode أيضاً
               if (error.toString().isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Container(
@@ -201,7 +176,7 @@ class ErrorView extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        'تفاصيل الخطأ:',
+                        'Error Details:',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Colors.red[700],
@@ -224,15 +199,13 @@ class ErrorView extends StatelessWidget {
               
               const SizedBox(height: 32),
               
-              // الأزرار
               if (onRetry != null) ...[
-                // زر إعادة المحاولة
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('إعادة المحاولة'),
+                    label: const Text('Retry'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF667EEA),
                       foregroundColor: Colors.white,
@@ -243,18 +216,16 @@ class ErrorView extends StatelessWidget {
                     ),
                   ),
                 ),
-                
                 const SizedBox(height: 12),
               ],
               
-              // زر التفاصيل (في debug mode فقط)
               if (kDebugMode) ...[
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () => _showErrorDetails(context),
                     icon: const Icon(Icons.bug_report),
-                    label: const Text('عرض التفاصيل'),
+                    label: const Text('View Stack Details'),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -263,18 +234,16 @@ class ErrorView extends StatelessWidget {
                     ),
                   ),
                 ),
-                
                 const SizedBox(height: 12),
               ],
               
-              // زر الإبلاغ عن المشكلة
               if (onReport != null) ...[
                 SizedBox(
                   width: double.infinity,
                   child: TextButton.icon(
                     onPressed: onReport,
                     icon: const Icon(Icons.report_problem),
-                    label: const Text('الإبلاغ عن المشكلة'),
+                    label: const Text('Report Issue'),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -291,45 +260,43 @@ class ErrorView extends StatelessWidget {
     );
   }
 
-  /// تبسيط رسالة الخطأ للمستخدم
+  /// Simplifies error messages for end-user readability.
   String _getSimplifiedErrorMessage(Object error) {
     final errorString = error.toString();
     
     if (errorString.contains('Hive') || errorString.contains('hive')) {
-      return 'مشكلة في قاعدة البيانات المحلية. قد تحتاج إلى مسح بيانات التطبيق وإعادة التثبيت.';
+      return 'Local database error. You may need to clear local data or restart.';
     } else if (errorString.contains('Adapter') || errorString.contains('adapter')) {
-      return 'مشكلة في تهيئة مكونات التطبيق. يرجى إعادة تشغيل التطبيق.';
+      return 'Component initialization error. Please restart the application.';
     } else if (errorString.contains('Notification') || errorString.contains('notification')) {
-      return 'مشكلة في خدمة الإشعارات. التطبيق سيعمل بدون إشعارات.';
+      return 'Notification service error. Continuing with notifications disabled.';
     } else if (errorString.contains('Permission') || errorString.contains('permission')) {
-      return 'مشكلة في صلاحيات التطبيق. يرجى التحقق من صلاحيات التطبيق في الإعدادات.';
+      return 'Permission error. Please verify application permissions in device settings.';
     } else if (errorString.contains('Storage') || errorString.contains('storage')) {
-      return 'مشكلة في التخزين. قد يكون مساحة التخزين ممتلئة.';
+      return 'Storage error. Please check available disk space.';
     } else if (errorString.contains('Network') || errorString.contains('network')) {
-      return 'مشكلة في الاتصال بالإنترنت.';
+      return 'Internet connection error.';
     } else if (errorString.contains('Initialization') || errorString.contains('initialization')) {
-      return 'فشل في تهيئة التطبيق. يرجى إعادة تشغيل التطبيق.';
+      return 'App setup failed. Please restart the application.';
     } else {
-      // إرجاع أول 100 حرف من رسالة الخطأ إذا كانت طويلة
       return errorString.length > 100 
           ? '${errorString.substring(0, 100)}...'
           : errorString;
     }
   }
 
-  /// عرض تفاصيل الخطأ (للتطوير فقط)
   void _showErrorDetails(BuildContext context) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تفاصيل الخطأ'),
+        title: const Text('Error Details'),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'الخطأ:',
+                'Exception:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -361,7 +328,7 @@ class ErrorView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('إغلاق'),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -369,15 +336,9 @@ class ErrorView extends StatelessWidget {
   }
 }
 
-/// Simple Error Boundary للمناطق الصغيرة
-/// 
-/// يستخدم لتفاف أجزاء صغيرة من الواجهة
-/// لا يعرض واجهة كاملة، بل رسالة خطأ بسيطة
+/// Lightweight error boundary for small inline components.
 class SimpleErrorBoundary extends StatelessWidget {
-  /// الـ child widget
   final Widget child;
-  
-  /// دالة مخصصة لعرض الخطأ
   final Widget Function(Object error)? errorBuilder;
 
   const SimpleErrorBoundary({
@@ -408,7 +369,7 @@ class SimpleErrorBoundary extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'حدث خطأ: ${error.toString()}',
+                  'Error: ${error.toString()}',
                   style: TextStyle(
                     color: Colors.red[700],
                     fontSize: 12,
@@ -424,18 +385,15 @@ class SimpleErrorBoundary extends StatelessWidget {
   }
 }
 
-/// Mixin لإضافة error boundary إلى widgets
+/// Mixin providing standard error handling lifecycle to State classes.
 mixin ErrorBoundaryMixin<T extends StatefulWidget> on State<T> {
   Object? _lastError;
   StackTrace? _lastStackTrace;
 
-  /// التحقق مما إذا كان هناك خطأ
   bool get hasError => _lastError != null;
 
-  /// الحصول على آخر خطأ
   Object? get lastError => _lastError;
 
-  /// مسح الخطأ
   void clearError() {
     setState(() {
       _lastError = null;
@@ -443,7 +401,6 @@ mixin ErrorBoundaryMixin<T extends StatefulWidget> on State<T> {
     });
   }
 
-  /// بناء واجهة الخطأ
   Widget buildErrorView() {
     return ErrorView(
       error: _lastError!,

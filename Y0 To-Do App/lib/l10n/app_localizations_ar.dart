@@ -382,7 +382,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutAppLabel => 'معلومات التطبيق';
 
   @override
-  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.12';
+  String get aboutAppSubtitle => 'Y0 To-Do App v1.0.13';
 
   @override
   String get aboutAppDescription =>

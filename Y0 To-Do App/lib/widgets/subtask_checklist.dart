@@ -1,19 +1,22 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import '../../l10n/l10n_extension.dart';
 import '../../models/sub_task.dart';
 import '../../theme/y0_design_system.dart';
 
-/// قائمة التحقق من المهام الفرعية (SubTask Checklist Widget)
-///
-/// تعرض قائمة تفاعلية من المهام الفرعية مع إمكانية الإضافة والحذف والتبديل.
-/// تستخدم في شاشة تعديل المهمة وبطاقة المهمة (TaskCard).
+/// Interactive sub-task checklist widget.
+/// 
+/// Displays and manages a list of sub-tasks with:
+/// - Completion toggle checkboxes.
+/// - Linear progress indicator bar.
+/// - Inline entry field to quickly add new items.
+/// - Item deletion buttons.
 class SubtaskChecklist extends StatefulWidget {
   final List<SubTask> subtasks;
   final bool readOnly;
@@ -62,7 +65,7 @@ class _SubtaskChecklistState extends State<SubtaskChecklist> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ── رأس القسم ──────────────────────────────────────────────────────
+        // Section Header
         Row(
           children: [
             Icon(
@@ -101,7 +104,7 @@ class _SubtaskChecklistState extends State<SubtaskChecklist> {
           ],
         ),
 
-        // ── شريط تقدم المهام الفرعية ───────────────────────────────────────
+        // Subtask completion progress bar
         if (total > 0) ...[
           const SizedBox(height: 8),
           ClipRRect(
@@ -119,7 +122,7 @@ class _SubtaskChecklistState extends State<SubtaskChecklist> {
 
         const SizedBox(height: 8),
 
-        // ── قائمة المهام الفرعية ───────────────────────────────────────────
+        // Subtasks list items
         ...widget.subtasks.map((sub) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
@@ -158,7 +161,7 @@ class _SubtaskChecklistState extends State<SubtaskChecklist> {
           );
         }),
 
-        // ── حقل إضافة مهمة فرعية جديدة ───────────────────────────────────
+        // New subtask addition form
         if (!widget.readOnly) ...[
           if (_showAddField) ...[
             const SizedBox(height: 8),

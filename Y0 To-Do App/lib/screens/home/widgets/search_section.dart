@@ -1,9 +1,9 @@
 // Developed by:
-// - Arabic: م / يوسف محمود عبد الجواد
 // - English: Eng / Youssef Mahmoud Abdelgawad
 // - Business Website: https://y0ussef.com/
-// - Whatsapp: https://wa.me/201129334173
-// - Email: info@Y0ussef.com
+// - Whatsapp: https://wa.me/Y0ussefmahmoud
+// - Company Website: https://y0techsolutions.y0ussef.com
+// - Contact Email: info@Y0ussef.com
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +13,10 @@ import '../../../widgets/neo_morphic_card.dart';
 import '../../../providers/search_provider.dart';
 import '../../../providers/task_provider.dart';
 
+/// Search input bar and quick filter tag strip.
+/// 
+/// Allows users to perform full-text queries against tasks and
+/// trigger one-tap quick filter tags (high priority, today, overdue, work, study).
 class SearchSection extends ConsumerStatefulWidget {
   const SearchSection({super.key});
 
@@ -48,7 +52,7 @@ class _SearchSectionState extends ConsumerState<SearchSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Search Bar
+        // Search Bar Input
         NeoMorphicCard(
           isInset: true,
           padding: const EdgeInsets.symmetric(
@@ -89,7 +93,7 @@ class _SearchSectionState extends ConsumerState<SearchSection> {
           ),
         ),
         const SizedBox(height: Y0DesignSystem.spacing2),
-        // Quick Filter Tags - Horizontal Scrollable
+        // Horizontal quick filter suggestions
         SizedBox(
           height: 32,
           child: ListView(
